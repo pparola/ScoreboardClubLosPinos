@@ -1,0 +1,184 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Auth & Role Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasActiveUserDoc() {
+      return isSignedIn()
+        && exists(userDocPath())
+        && get(userDocPath()).data.active == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (hasActiveUserDoc() && get(userDocPath()).data.role == 'admin')
+      );
+    }
+
+    function isFixedOperatorForSport(sport) {
+      return hasActiveUserDoc() && (
+        get(userDocPath()).data.role == 'op_general'
+        || (sport == 'rugby' && get(userDocPath()).data.role == 'op_rugby')
+        || (sport == 'hockey' && get(userDocPath()).data.role == 'op_hockey')
+      );
+    }
+
+    function hasActivePinSession(matchId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/match_pins/$(matchId))
+        && get(/databases/$(database)/documents/match_pins/$(matchId)).data.active == true
+        && request.time < get(/databases/$(database)/documents/match_pins/$(matchId)).data.expiresAt
+        && exists(/databases/$(database)/documents/match_sessions/$(matchId + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/match_sessions/$(matchId + '_' + request.auth.uid)).data.pin
+           == get(/databases/$(database)/documents/match_pins/$(matchId)).data.pin;
+    }
+
+    function canOperateMatch(matchId, sport) {
+      return isAdmin() || isFixedOperatorForSport(sport) || hasActivePinSession(matchId);
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Matches Collection (public read; admin create/delete; admin or operator update)
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidMatch(incoming()) && isValidId(matchId);
+      allow update: if isValidMatch(incoming()) && (
+        isAdmin()
+        || (canOperateMatch(matchId, existing().sport) && isValidOperatorMatchUpdate())
+      );
+      allow delete: if isAdmin();
+
+      // 1.1 Events Subcollection
+      match /events/{eventId} {
+        allow read: if true;
+        allow create: if exists(/databases/$(database)/documents/matches/$(matchId))
+          && canOperateMatch(matchId, get(/databases/$(database)/documents/matches/$(matchId)).data.sport)
+          && isValidEvent(incoming())
+          && isValidId(eventId);
+        allow update: if exists(/databases/$(database)/documents/matches/$(matchId))
+          && canOperateMatch(matchId, get(/databases/$(database)/documents/matches/$(matchId)).data.sport)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['playerName'])
+          && incoming().playerName is string
+          && incoming().playerName.size() <= 80;
+        allow delete: if exists(/databases/$(database)/documents/matches/$(matchId))
+          && canOperateMatch(matchId, get(/databases/$(database)/documents/matches/$(matchId)).data.sport);
+      }
+    }
+
+    // 2. Match PINs (NEVER readable by public or operators; admin only)
+    match /match_pins/{matchId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 3. Temporary PIN Operator Sessions (validated server-side against match_pins)
+    match /match_sessions/{sessionId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if isSignedIn()
+        && incoming().keys().hasAll(['matchId', 'uid', 'pin', 'createdAt'])
+        && incoming().uid == request.auth.uid
+        && incoming().matchId is string
+        && sessionId == (incoming().matchId + '_' + request.auth.uid)
+        && incoming().pin is string
+        && exists(/databases/$(database)/documents/match_pins/$(incoming().matchId))
+        && get(/databases/$(database)/documents/match_pins/$(incoming().matchId)).data.active == true
+        && request.time < get(/databases/$(database)/documents/match_pins/$(incoming().matchId)).data.expiresAt
+        && incoming().pin == get(/databases/$(database)/documents/match_pins/$(incoming().matchId)).data.pin;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // 4. Staff Users & Roles
+    match /users/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 5. Bootstrap Admins Collection (Console Managed)
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // 6. Electronic LED Boards (Arduino / ESP32)
+    match /boards/{boardId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 7. Rivals Catalog
+    match /rivals/{rivalId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8. Validation Helpers
+    function isValidMatch(data) {
+      return data.keys().hasAll(['sport', 'category', 'clubSide', 'homeTeam', 'awayTeam', 'status'])
+        && data.sport in ['rugby', 'hockey']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.clubSide in ['home', 'away']
+        && data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 100
+        && data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 100
+        && data.status in ['scheduled', 'live', 'break', 'finished']
+        && data.get('homeScore', 0) is int && data.get('homeScore', 0) >= 0
+        && data.get('awayScore', 0) is int && data.get('awayScore', 0) >= 0
+        && data.get('clockAccumulatedSec', 0) is int && data.get('clockAccumulatedSec', 0) >= 0
+        && data.get('clockRunning', false) is bool;
+    }
+
+    function isValidOperatorMatchUpdate() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'status',
+        'period',
+        'periodDurationMin',
+        'clockRunning',
+        'clockStartedAt',
+        'clockAccumulatedSec',
+        'homeScore',
+        'awayScore',
+        'breakdown',
+        'cards',
+        'seq',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['type', 'side', 'points', 'minute', 'period'])
+        && data.type in [
+          'try', 'conversion', 'penalty', 'drop-goal', 'penalty-try',
+          'goal', 'corner-goal', 'penalty-stroke',
+          'green-card', 'yellow-card', 'red-card',
+          'period-start', 'period-end', 'full-time'
+        ]
+        && data.side in ['home', 'away', 'match']
+        && data.points is int && data.points >= 0 && data.points <= 7
+        && data.minute is string && data.minute.size() <= 16
+        && data.period is string && data.period.size() <= 12
+        && data.get('playerName', '') is string && data.get('playerName', '').size() <= 80;
+    }
+  }
+}

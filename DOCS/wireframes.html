@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Interactivo — Scoreboard Club Los Pinos</title>
+  <style>
+    :root {
+      --pine-950: #06180f;
+      --pine-900: #0c2b1a;
+      --pine-800: #14452b;
+      --pine-700: #166534;
+      --pine-600: #16a34a;
+      --pine-100: #dcfce7;
+      --pine-50: #f0fdf4;
+      --gold-500: #f59e0b;
+      --gold-100: #fef3c7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --slate-950: #0b1220;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-md: 0 10px 28px rgba(6, 24, 15, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: #e9eff0;
+      color: var(--slate-900);
+    }
+
+    /* Top Wireframe Navigation Shell */
+    .wf-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--pine-950);
+      color: var(--white);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--pine-600);
+    }
+    .wf-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    .wf-crest {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--pine-600), var(--pine-800));
+      border: 1.5px solid rgba(255,255,255,0.6);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .wf-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .wf-tab {
+      background: rgba(255,255,255,0.08);
+      color: #d1fae5;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wf-tab:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .wf-tab.active {
+      background: var(--pine-600);
+      color: #fff;
+      border-color: #4ade80;
+    }
+    .wf-hint {
+      font-size: 11.5px;
+      color: #86efac;
+    }
+
+    /* Stage */
+    .stage {
+      max-width: 1260px;
+      margin: 22px auto 48px auto;
+      padding: 0 16px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .view-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .view-intro h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--pine-900);
+    }
+    .view-intro p {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      color: var(--slate-500);
+    }
+
+    /* Device Frame (Mobile PWA) */
+    .mobile-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      background: var(--slate-50);
+      border-radius: 30px;
+      border: 8px solid #1e293b;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      min-height: 740px;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-header {
+      background: linear-gradient(135deg, var(--pine-900), var(--pine-700));
+      color: #fff;
+      padding: 16px 16px 14px 16px;
+    }
+    .phone-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .phone-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .phone-sub { font-size: 11.5px; color: #bbf7d0; margin-top: 2px; }
+    .phone-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Side Annotation Card */
+    .notes-card {
+      flex: 1;
+      min-width: 280px;
+      max-width: 440px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .notes-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: var(--pine-900);
+    }
+    .notes-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.6;
+    }
+    .notes-card li { margin-bottom: 6px; }
+
+    /* Pills / Chips / Filters */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-700);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--pine-700);
+      color: #fff;
+      border-color: var(--pine-700);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-live { background: var(--red-100); color: var(--red-600); }
+    .badge-live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red-600);
+      animation: pulse 1.3s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .badge-rugby { background: var(--pine-100); color: var(--pine-800); }
+    .badge-hockey { background: var(--blue-100); color: var(--blue-600); }
+    .badge-home { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-away { background: var(--gold-100); color: #92400e; border: 1px solid #fde68a; }
+    .badge-done { background: var(--slate-100); color: var(--slate-700); }
+    .badge-sched { background: #eff6ff; color: #1d4ed8; }
+
+    /* Match Card */
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+    .match-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .match-card:hover {
+      border-color: var(--pine-600);
+      transform: translateY(-1px);
+    }
+    .match-card.live { border-left: 4px solid var(--red-600); }
+    .match-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .match-score-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-col { display: flex; flex-direction: column; gap: 2px; }
+    .team-col.right { text-align: right; }
+    .team-name { font-size: 13.5px; font-weight: 700; color: var(--slate-900); }
+    .team-name.club { color: var(--pine-700); }
+    .team-role { font-size: 10.5px; color: var(--slate-500); text-transform: uppercase; }
+    .score-pill {
+      background: var(--slate-900);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 10px;
+      letter-spacing: 0.04em;
+      min-width: 78px;
+      text-align: center;
+    }
+    .match-foot {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn-pine { background: var(--pine-700); color: #fff; }
+    .btn-pine:hover { background: var(--pine-800); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-outline { background: var(--white); color: var(--slate-900); border-color: var(--slate-300); }
+    .btn-outline:hover { background: var(--slate-100); }
+    .btn-danger { background: var(--red-600); color: #fff; }
+    .btn-warn { background: #f59e0b; color: #111827; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      font-size: 13.5px;
+      background: var(--white);
+      color: var(--slate-900);
+    }
+
+    /* Operator Console Specific */
+    .op-scoreboard {
+      background: var(--pine-950);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .op-clock {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #4ade80;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .op-scores {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .op-big-num {
+      font-size: 36px;
+      font-weight: 900;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .team-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .team-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid var(--slate-300);
+      background: var(--white);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: var(--slate-700);
+    }
+    .team-btn.selected {
+      border-color: var(--pine-600);
+      background: var(--pine-50);
+      color: var(--pine-900);
+    }
+    .pad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pad-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .pad-btn {
+      padding: 13px 8px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.08s ease;
+    }
+    .pad-btn:active { transform: scale(0.97); }
+    .pad-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.88; }
+    .pad-try { background: var(--pine-700); color: #fff; }
+    .pad-conv { background: #0f766e; color: #fff; }
+    .pad-pen { background: #1d4ed8; color: #fff; }
+    .pad-drop { background: #4338ca; color: #fff; }
+    .pad-ptry { background: #065f46; color: #fff; }
+    .pad-green { background: #22c55e; color: #052e16; }
+    .pad-yellow { background: #facc15; color: #422006; }
+    .pad-red { background: #dc2626; color: #fff; }
+
+    /* Login & Segmented Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate-500);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--white);
+      color: var(--pine-900);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .auth-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .toast-ok {
+      background: var(--pine-50);
+      border: 1px solid #86efac;
+      color: var(--pine-900);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .toast-err {
+      background: var(--red-100);
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Rugby Breakdown & Clock Controls */
+    .clock-ctrl-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .clock-mini-btn {
+      background: rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clock-mini-btn:hover { background: rgba(255,255,255,0.22); }
+    .breakdown-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 11px;
+      color: #cbd5e1;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .sinbin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .redcard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(220, 38, 38, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* User Management */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--pine-900);
+      line-height: 1.1;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+    .user-row {
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--white);
+    }
+    .user-row.suspended {
+      opacity: 0.65;
+      background: var(--slate-50);
+    }
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--pine-800);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .role-badge-admin { background: var(--pine-900); color: #fff; }
+    .role-badge-rugby { background: var(--pine-100); color: var(--pine-800); }
+    .role-badge-hockey { background: var(--blue-100); color: var(--blue-600); }
+    .role-badge-general { background: #ccfbf1; color: #0f766e; }
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .perm-table th, .perm-table td {
+      border-bottom: 1px solid var(--slate-200);
+      padding: 7px 6px;
+      text-align: left;
+    }
+    .perm-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--slate-500);
+    }
+    @media (max-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .tl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .tl-min {
+      font-family: ui-monospace, Consolas, monospace;
+      font-weight: 800;
+      color: var(--pine-700);
+      min-width: 44px;
+    }
+
+    /* TV Mode (16:9 Broadcast) */
+    .tv-screen {
+      background: radial-gradient(circle at top right, #14452b 0%, #07150d 55%, #030a06 100%);
+      color: #fff;
+      border-radius: 20px;
+      border: 6px solid #1e293b;
+      overflow: hidden;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.35);
+    }
+    .tv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tv-main {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 44px 36px;
+      gap: 24px;
+      text-align: center;
+    }
+    .tv-team-name { font-size: 32px; font-weight: 900; letter-spacing: 0.02em; }
+    .tv-team-name.club { color: #4ade80; }
+    .tv-score {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 1;
+      margin-top: 10px;
+    }
+    .tv-center-clock {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(74, 222, 128, 0.45);
+      border-radius: 18px;
+      padding: 18px 28px;
+    }
+    .tv-period { font-size: 16px; font-weight: 800; color: #fde68a; letter-spacing: 0.1em; }
+    .tv-time {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 52px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 4px;
+    }
+    .tv-ticker {
+      background: rgba(0, 0, 0, 0.48);
+      border-top: 2px solid var(--pine-600);
+      padding: 14px 26px;
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 14px;
+    }
+    .tv-ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    /* Admin Desktop */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .panel h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: var(--pine-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+    }
+    .json-box {
+      background: #0b1220;
+      color: #86efac;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+    .led-preview {
+      background: #050505;
+      border: 4px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: #ff4d4d;
+      text-shadow: 0 0 8px rgba(255, 77, 77, 0.7);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .led-num { font-size: 36px; font-weight: 900; }
+    .led-clock { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.7); font-size: 24px; font-weight: 800; }
+
+    @media (max-width: 900px) {
+      .admin-grid { grid-template-columns: 1fr; }
+      .tv-main { grid-template-columns: 1fr; padding: 24px 16px; }
+      .tv-score { font-size: 64px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior de navegación del wireframe -->
+  <header class="wf-topbar">
+    <div class="wf-brand">
+      <div class="wf-crest">LP</div>
+      <div>
+        <div>Scoreboard Club Los Pinos · Wireframe Interactivo</div>
+        <div class="wf-hint">100% local · Los cambios que hagas en Operador actualizan Público, TV y JSON Arduino en vivo</div>
+      </div>
+    </div>
+    <nav class="wf-tabs" id="navTabs">
+      <button class="wf-tab active" data-view="public">1. Tablero Público (/)</button>
+      <button class="wf-tab" data-view="detail">2. Detalle Partido</button>
+      <button class="wf-tab" data-view="login">3. Login (/login)</button>
+      <button class="wf-tab" data-view="op-rugby">4. Operador Rugby</button>
+      <button class="wf-tab" data-view="op-hockey">5. Operador Hockey</button>
+      <button class="wf-tab" data-view="tv">6. Modo TV / Quincho</button>
+      <button class="wf-tab" data-view="admin">7. Admin + Arduino</button>
+      <button class="wf-tab" data-view="users">8. Usuarios (/admin/usuarios)</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+
+    <!-- ==================== 1. TABLERO PÚBLICO ==================== -->
+    <section class="view active" id="view-public">
+      <div class="view-intro">
+        <div>
+          <h2>1. Tablero Público en Vivo (<code>/</code>)</h2>
+          <p>Acceso sin login para socios, familias e hinchas. Tocá los filtros o hacé clic en un partido para ver su detalle.</p>
+        </div>
+      </div>
+
+      <div class="mobile-stage">
+        <div class="phone">
+          <div class="phone-header">
+            <div class="phone-header-row">
+              <div>
+                <div class="phone-title">Club Los Pinos · En Vivo</div>
+                <div class="phone-sub">Resultados oficiales de Rugby y Hockey</div>
+              </div>
+              <span class="badge badge-live">2 EN VIVO</span>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div class="chip-row" id="sportFilters">
+              <button class="chip active" data-sport="all">Todos</button>
+              <button class="chip" data-sport="rugby">🏉 Rugby</button>
+              <button class="chip" data-sport="hockey">🏑 Hockey</button>
+            </div>
+            <div class="chip-row" id="venueFilters">
+              <button class="chip active" data-venue="all">Local y Visitante</button>
+              <button class="chip" data-venue="home">Solo Local</button>
+              <button class="chip" data-venue="away">Solo Visitante</button>
+            </div>
+            <div id="publicMatchList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+
+        <aside class="notes-card">
+          <h3>Notas de diseño · Tablero Público</h3>
+          <ul>
+            <li><strong>Cero fricción:</strong> no exige inicio de sesión; abre directo en los partidos <strong>EN VIVO</strong> arriba de todo.</li>
+            <li><strong>Local y Visitante claros:</strong> Club Los Pinos siempre se resalta en verde pino (izquierda si es <em>Local</em>, derecha si es <em>Visitante</em>) con etiqueta visible.</li>
+            <li><strong>Categorías oficiales:</strong> Rugby muestra <strong>M15 en adelante</strong> (sin infantiles) y Hockey muestra <strong>todas las divisiones</strong> (Décima a Primera / Mamis).</li>
+            <li><strong>Sincronizado en este wireframe:</strong> probá sumar un Try en la pestaña <em>3. Operador Rugby</em> o un Gol en <em>4. Operador Hockey</em> y volvé acá para verlo actualizado.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. DETALLE PARTIDO ==================== -->
+    <section class="view" id="view-detail">
+      <div class="view-intro">
+        <div>
+          <h2>2. Detalle de Partido y Timeline (<code>/partido/:id</code>)</h2>
+          <p>Seguimiento minuto a minuto y botón para compartir el resultado por WhatsApp.</p>
+        </div>
+        <div class="chip-row">
+          <button class="chip active" onclick="selectDetailMatch('rugby-1')">Ver Rugby Primera (Local)</button>
+          <button class="chip" onclick="selectDetailMatch('hockey-1')">Ver Hockey Primera (Visitante)</button>
+        </div>
+      </div>
+
+      <div class="mobile-stage">
+        <div class="phone">
+          <div class="phone-header">
+            <div class="phone-header-row">
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="switchView('public')">← Volver</button>
+              <span id="detailHeaderBadge" class="badge badge-live">EN VIVO</span>
+            </div>
+            <div id="detailMetaLine" class="phone-sub" style="margin-top:8px;"></div>
+          </div>
+          <div class="phone-body" id="detailContent"></div>
+        </div>
+
+        <aside class="notes-card">
+          <h3>Notas de diseño · Detalle de Partido</h3>
+          <ul>
+            <li><strong>Reloj sincronizado:</strong> calculado localmente a partir del timestamp de Firestore (<code>0</code> escrituras por segundo).</li>
+            <li><strong>Desglose por deporte:</strong> en Rugby muestra Tries / Conversiones / Penales / Drops y tarjetas; en Hockey muestra parciales Q1–Q4 y tarjetas Verde/Amarilla/Roja.</li>
+            <li><strong>Jugador optativo:</strong> si el planillero cargó el nombre/dorsal aparece en el timeline; si no, se muestra limpio igual (ej. <code>23' · Try (+5) · Club Los Pinos</code>).</li>
+            <li><strong>WhatsApp en 1 toque:</strong> genera resumen formateado con categoría, localía, marcador y link en vivo.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LOGIN ==================== -->
+    <section class="view" id="view-login">
+      <div class="view-intro">
+        <div>
+          <h2>3. Inicio de Sesión y Acceso por PIN (<code>/login</code>)</h2>
+          <p>Un único punto de entrada para Administradores, Operadores Fijos y Planilleros invitados con PIN temporal.</p>
+        </div>
+      </div>
+
+      <div class="mobile-stage">
+        <div class="phone">
+          <div class="phone-header">
+            <div class="phone-header-row">
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="switchView('public')">← Tablero Público</button>
+              <span class="badge badge-rugby">SOLO STAFF / PIN</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+              <div class="wf-crest" style="width:42px;height:42px;font-size:17px;">LP</div>
+              <div>
+                <div class="phone-title">Scoreboard Club Los Pinos</div>
+                <div class="phone-sub">Ingresá para operar partidos o administrar el club</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-body">
+            <div class="seg-tabs">
+              <button class="seg-btn active" id="loginTabAccount" onclick="setLoginMode('account')">👤 Cuenta del Club</button>
+              <button class="seg-btn" id="loginTabPin" onclick="setLoginMode('pin')">🔑 PIN Temporal</button>
+            </div>
+
+            <div id="loginFeedback"></div>
+
+            <!-- Modo A: Cuenta Email + Clave -->
+            <div class="auth-card" id="loginAccountForm">
+              <div style="font-size:13px;font-weight:800;color:var(--pine-900);">Administradores y Operadores Fijos</div>
+              <div class="field">
+                <label>Correo electrónico</label>
+                <input class="input" id="loginEmail" type="email" value="admin@clublospinos.com.ar" placeholder="tu@clublospinos.com.ar" />
+              </div>
+              <div class="field">
+                <label>Contraseña</label>
+                <div style="display:flex;gap:6px;">
+                  <input class="input" id="loginPass" type="password" value="••••••••" placeholder="Ingresá tu clave" />
+                  <button class="btn btn-outline btn-sm" type="button" onclick="toggleLoginPass()">👁</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <label style="display:flex;align-items:center;gap:6px;color:var(--slate-700);cursor:pointer;">
+                  <input type="checkbox" checked /> Mantener sesión iniciada
+                </label>
+                <a href="#" onclick="event.preventDefault(); sendDemoReset();" style="color:var(--pine-700);font-weight:700;text-decoration:none;">Olvidé mi clave</a>
+              </div>
+              <button class="btn btn-pine btn-block" onclick="doDemoAccountLogin()">Iniciar Sesión</button>
+
+              <hr style="border:none;border-top:1px solid var(--slate-200);margin:4px 0;" />
+              <div style="font-size:11px;font-weight:700;color:var(--slate-500);text-transform:uppercase;">Accesos rápidos demo (probá el rol)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="quickRoleLogin('admin')">🛡 Entrar Admin</button>
+                <button class="btn btn-outline btn-sm" onclick="quickRoleLogin('op-rugby')">🏉 Op. Rugby</button>
+              </div>
+            </div>
+
+            <!-- Modo B: PIN Temporal en cancha -->
+            <div class="auth-card" id="loginPinForm" style="display:none;">
+              <div style="font-size:13px;font-weight:800;color:var(--pine-900);">Operador Invitado con PIN de 6 dígitos</div>
+              <p style="margin:0;font-size:12px;color:var(--slate-500);line-height:1.45;">
+                No necesitás cuenta. Elegí el partido que vas a planillar e ingresá el PIN que te pasó Administración por WhatsApp.
+              </p>
+              <div class="field">
+                <label>Partido asignado</label>
+                <select class="select" id="loginPinMatch"></select>
+              </div>
+              <div class="field">
+                <label>PIN temporal (6 dígitos)</label>
+                <input class="input" id="loginPinCode" maxlength="6" placeholder="Ej: 482915"
+                       style="text-align:center;font-size:22px;font-family:monospace;letter-spacing:0.24em;" />
+              </div>
+              <button class="btn btn-green btn-block" onclick="doDemoPinLogin()">Validar PIN e Ir a Cancha</button>
+              <button class="btn btn-outline btn-sm btn-block" onclick="autofillLoginPin()">Autocompletar PIN del partido seleccionado</button>
+            </div>
+
+            <div style="margin-top:auto;text-align:center;font-size:11.5px;color:var(--slate-500);line-height:1.4;">
+              ¿Solo querés ver los resultados en vivo?<br />
+              <a href="#" onclick="event.preventDefault(); switchView('public');" style="color:var(--pine-700);font-weight:800;">No necesitás iniciar sesión — ir al Tablero Público</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes-card">
+          <h3>Notas de diseño · Pantalla de Login</h3>
+          <ul>
+            <li><strong>Dos puertas en una pantalla:</strong>
+              <ul>
+                <li><strong>Cuenta del Club (Firebase Email/Password):</strong> para <em>Admins</em> y <em>Operadores Fijos</em> (managers de Rugby/Hockey que planillan todos los sábados sin depender de un PIN).</li>
+                <li><strong>PIN Temporal (Firebase Anonymous Auth):</strong> para un padre o manager eventual en cancha (especialmente en partidos de visitante).</li>
+              </ul>
+            </li>
+            <li><strong>Redirección inteligente según rol:</strong> si entra un <code>Admin</code> va a <code>/admin</code>; si entra un <code>Operador Rugby</code> va directo a sus partidos de Rugby; si entra con <code>PIN</code> cae directo en <code>/operador/:id</code>.</li>
+            <li><strong>Espectadores siempre afuera del login:</strong> link visible para volver al Tablero Público en 1 toque.</li>
+            <li><strong>Seguridad del PIN:</strong> nunca viaja en el documento público del partido; se verifica en servidor vía <code>firestore.rules</code> y deja de funcionar al instante si el Admin lo revoca.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. OPERADOR RUGBY ==================== -->
+    <section class="view" id="view-op-rugby">
+      <div class="view-intro">
+        <div>
+          <h2>4. Consola Operador — Rugby (<code>/operador/:id</code>)</h2>
+          <p>Consola completa lista para usar en cancha: reloj con ajuste fino, tries/conversiones/penales/drops, sin-bin 10', jugador optativo y deshacer.</p>
+        </div>
+        <div class="chip-row" style="align-items:center;">
+          <select class="select" id="rugbyMatchPicker" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="selectRugbyOpMatch()"></select>
+          <button class="chip" id="rugbyLockToggleBtn" onclick="toggleRugbyPinLock()">🔒 Simular pantalla PIN</button>
+        </div>
+      </div>
+
+      <div class="mobile-stage">
+        <div class="phone">
+          <div class="phone-header">
+            <div class="phone-header-row">
+              <div>
+                <div class="phone-title" id="rugbyOpTitle">Operador · Rugby Primera</div>
+                <div class="phone-sub" id="rugbyOpSub">Local · Cancha Principal · Club Los Pinos</div>
+              </div>
+              <span class="badge badge-live" id="rugbyStatusBadge">EN VIVO</span>
+            </div>
+          </div>
+          <div class="phone-body" id="opRugbyBody"></div>
+        </div>
+
+        <aside class="notes-card">
+          <h3>Notas de diseño · Operador de Rugby</h3>
+          <ul>
+            <li><strong>Acceso dual:</strong> puede entrar un <strong>Operador Fijo de Rugby</strong> (con su cuenta y selector de partidos de la fecha: M15, M16, M17, M19, Pre A/B, Intermedia, Primera, Veteranos) o un <strong>invitado con PIN temporal</strong> (bloqueado solo a ese partido). Probá el botón <em>Simular pantalla PIN</em> arriba.</li>
+            <li><strong>Reloj de cancha realista:</strong> <code>▶/⏸</code> más botones rápidos <code>-1m</code> y <code>+1m</code> para alinear el reloj con el árbitro si hubo detención, y cambio directo de <code>1T → ET → 2T → FIN</code>.</li>
+            <li><strong>Desglose automático:</strong> contabiliza Tries (<code>T</code>), Conversiones (<code>C</code>), Penales (<code>P</code>), Drops (<code>D</code>) y tarjetas (Amarilla 10' Sin Bin y Roja) por equipo.</li>
+            <li><strong>Anotación en 1 toque + Jugador optativo:</strong> elegís el equipo (<em>Club Los Pinos</em> o <em>Rival</em>) y tocás <code>+5 TRY</code>, <code>+2 CONV</code>, <code>+3 PENAL</code>, <code>+3 DROP</code> o <code>+7 TRY PENAL</code>. Si dejás el jugador vacío, carga igual sin trabar; si te enterás el nombre después, podés editarlo desde el mini historial abajo.</li>
+            <li><strong>Deshacer inmediato:</strong> revierte puntos, desglose y tarjetas en 1 toque ante cualquier error táctil bajo el sol.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 5. OPERADOR HOCKEY ==================== -->
+    <section class="view" id="view-op-hockey">
+      <div class="view-intro">
+        <div>
+          <h2>5. Consola Operador — Hockey (<code>/operador/:id</code>)</h2>
+          <p>Adaptada a 4 cuartos (Q1–Q4), tipos de gol (Jugada / Córner Corto / Penal) y tarjetas Verde/Amarilla/Roja.</p>
+        </div>
+      </div>
+
+      <div class="mobile-stage">
+        <div class="phone">
+          <div class="phone-header">
+            <div class="phone-header-row">
+              <div>
+                <div class="phone-title">Operador · Hockey Primera</div>
+                <div class="phone-sub">Visitante · Sede Lomas B</div>
+              </div>
+              <span class="badge badge-live" id="hockeyStatusBadge">EN VIVO</span>
+            </div>
+          </div>
+          <div class="phone-body" id="opHockeyBody"></div>
+        </div>
+
+        <aside class="notes-card">
+          <h3>Notas de diseño · Operador Hockey</h3>
+          <ul>
+            <li><strong>Partidos de Visitante:</strong> muestra al rival como Local a la izquierda y a <strong>Club Los Pinos</strong> destacado a la derecha, para que quien anota nunca se confunda de lado.</li>
+            <li><strong>Reglas de Hockey:</strong> control de cuartos <code>Q1 → Q2 → ET → Q3 → Q4 → FIN</code>, discriminación de gol (Jugada / Córner Corto / Penal) y Tarjeta Verde (2'), Amarilla (5') y Roja.</li>
+            <li><strong>Todas las categorías:</strong> Décima, Novena, Octava, Séptima, Sexta, Quinta, Intermedia, Primera, Cuarta y Mamis.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MODO TV ==================== -->
+    <section class="view" id="view-tv">
+      <div class="view-intro">
+        <div>
+          <h2>6. Modo TV / Quincho / Streaming (<code>/tv</code>)</h2>
+          <p>Pantalla fullscreen de alto contraste. Se actualiza en vivo con lo que tocás en Operador Rugby/Hockey.</p>
+        </div>
+        <div class="chip-row">
+          <button class="chip active" id="tvBtnRugby" onclick="setTvMatch('rugby-1')">Fijar: Rugby Primera</button>
+          <button class="chip" id="tvBtnHockey" onclick="setTvMatch('hockey-1')">Fijar: Hockey Primera</button>
+        </div>
+      </div>
+
+      <div class="tv-screen" id="tvScreen"></div>
+    </section>
+
+    <!-- ==================== 7. ADMIN + ARDUINO ==================== -->
+    <section class="view" id="view-admin">
+      <div class="view-intro">
+        <div>
+          <h2>7. Panel Admin + API Tablero Electrónico Arduino (<code>/admin</code>)</h2>
+          <p>Alta de jornada, generación de PIN temporal y asignación en vivo al tablero físico (JSON &lt; 250 bytes + CSV).</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('users')">👥 Ir a Administrar Usuarios →</button>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Columna izquierda: Fixture + PIN -->
+        <div class="panel">
+          <h3>
+            <span>Crear Partido / Jornada</span>
+            <span class="badge badge-rugby">Solo Admin</span>
+          </h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Deporte</label>
+              <select class="select" id="admSport" onchange="refreshAdminCategories()">
+                <option value="rugby">Rugby (M15 en adelante)</option>
+                <option value="hockey">Hockey (Todas)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <select class="select" id="admCategory"></select>
+            </div>
+            <div class="field">
+              <label>Condición Club Los Pinos</label>
+              <select class="select" id="admSide">
+                <option value="home">Local (en Club Los Pinos)</option>
+                <option value="away">Visitante (en cancha rival)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Club Rival</label>
+              <input class="input" id="admRival" value="San Cirano" />
+            </div>
+          </div>
+          <button class="btn btn-pine btn-block" onclick="createDemoMatch()">+ Agregar partido a la jornada y generar PIN</button>
+
+          <hr style="border:none;border-top:1px solid var(--slate-200);margin:16px 0;" />
+
+          <h3><span>Partidos &amp; PIN Temporal de Operador</span></h3>
+          <div id="adminMatchList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- Columna derecha: Tablero Electrónico Arduino -->
+        <div class="panel">
+          <h3>
+            <span>Tablero Electrónico · Arduino / ESP32</span>
+            <span class="badge badge-live">API JSON VIVO</span>
+          </h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Tablero físico (ID fijo)</label>
+              <select class="select" id="boardSelect" onchange="renderArduinoPanel()">
+                <option value="cancha-principal">cancha-principal (Rugby)</option>
+                <option value="cancha-hockey">cancha-hockey (Hockey)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Partido asignado al LED</label>
+              <select class="select" id="boardMatchSelect" onchange="assignBoardMatch()"></select>
+            </div>
+          </div>
+
+          <!-- Simulador visual Display LED -->
+          <div class="led-preview" id="ledPreview"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <code style="font-size:12px;color:var(--pine-800);font-weight:700;" id="arduinoUrlLabel"></code>
+            <div class="chip-row">
+              <button class="chip active" id="fmtJsonBtn" onclick="setArduinoFormat('json')">JSON (&lt;250B)</button>
+              <button class="chip" id="fmtCsvBtn" onclick="setArduinoFormat('csv')">?format=csv</button>
+            </div>
+          </div>
+
+          <pre class="json-box" id="arduinoPayload"></pre>
+
+          <div style="font-size:12px;color:var(--slate-500);line-height:1.5;">
+            <strong>Cómo lo consume el Arduino:</strong> el ESP32/ESP8266 consulta esta URL fija cada 1–2 s (o escucha SSE en RTDB) sin reprogramar nada. Si cambia <code>seq</code>, actualiza el display LED; si se corta el WiFi, usa <code>clockSec</code> + <code>clockRunning</code> para seguir contando localmente.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. ADMINISTRAR USUARIOS ==================== -->
+    <section class="view" id="view-users">
+      <div class="view-intro">
+        <div>
+          <h2>8. Administrar Usuarios y Roles (<code>/admin/usuarios</code>)</h2>
+          <p>Gestión de administradores y operadores fijos de Rugby/Hockey. Probá crear un usuario, cambiar roles o suspender accesos.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('admin')">← Volver a Fixture y Arduino</button>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Columna izquierda: Padrón de usuarios -->
+        <div class="panel">
+          <h3>
+            <span>Usuarios Habilitados (<code>users/{uid}</code>)</span>
+            <span class="badge role-badge-admin">Solo Admin</span>
+          </h3>
+
+          <div class="kpi-strip" id="usersKpi"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input class="input" id="userSearch" placeholder="Buscar por nombre o email..." style="flex:1;min-width:180px;" oninput="renderUsers()" />
+            <div class="chip-row" id="userRoleFilters">
+              <button class="chip active" data-role="all">Todos</button>
+              <button class="chip" data-role="admin">Admin</button>
+              <button class="chip" data-role="op_rugby">Op. Rugby</button>
+              <button class="chip" data-role="op_hockey">Op. Hockey</button>
+              <button class="chip" data-role="op_general">Op. General</button>
+            </div>
+          </div>
+
+          <div id="usersFeedback" style="margin-bottom:10px;"></div>
+          <div id="usersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- Columna derecha: Alta + Matriz de permisos -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="panel">
+            <h3><span>+ Alta / Invitar Usuario</span></h3>
+            <div class="form-grid">
+              <div class="field" style="grid-column: span 2;">
+                <label>Nombre y Apellido</label>
+                <input class="input" id="newUserName" placeholder="Ej: Lucas Gómez" />
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>Correo electrónico (acceso Firebase Auth)</label>
+                <input class="input" id="newUserEmail" type="email" placeholder="lucas.gomez@clublospinos.com.ar" />
+              </div>
+              <div class="field">
+                <label>Rol</label>
+                <select class="select" id="newUserRole" onchange="refreshNewUserScope()">
+                  <option value="op_rugby">Operador Rugby</option>
+                  <option value="op_hockey">Operador Hockey</option>
+                  <option value="op_general">Operador General (Ambos)</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Alcance / Categorías</label>
+                <select class="select" id="newUserScope"></select>
+              </div>
+            </div>
+            <button class="btn btn-pine btn-block" onclick="createDemoUser()">+ Crear usuario y enviar correo de activación</button>
+            <p style="margin:8px 0 0 0;font-size:11.5px;color:var(--slate-500);line-height:1.45;">
+              El sistema crea la cuenta en Firebase Auth y envía un link automático para que el usuario defina su contraseña. Para un colaborador eventual de un solo sábado, usá <strong>PIN Temporal</strong> en la pestaña <em>7. Admin</em> sin crear cuenta.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3><span>Matriz de Permisos (Firestore Rules)</span></h3>
+            <table class="perm-table">
+              <thead>
+                <tr>
+                  <th>Perfil</th>
+                  <th>Partidos</th>
+                  <th>Operar</th>
+                  <th>Usuarios / LED</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge role-badge-admin">Admin</span></td>
+                  <td>Crea / edita / PIN</td>
+                  <td>Todos</td>
+                  <td>Sí (total)</td>
+                </tr>
+                <tr>
+                  <td><span class="badge role-badge-rugby">Op. Rugby</span></td>
+                  <td>Solo lectura</td>
+                  <td>Rugby (M15+)</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="badge role-badge-hockey">Op. Hockey</span></td>
+                  <td>Solo lectura</td>
+                  <td>Hockey (Todas)</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="badge role-badge-general">Op. General</span></td>
+                  <td>Solo lectura</td>
+                  <td>Ambos</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-away">PIN Temporal</span></td>
+                  <td>Sin cuenta</td>
+                  <td>Solo 1 partido</td>
+                  <td>No (expira)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const CATEGORIES = {
+      rugby: ["M15", "M16", "M17", "M19", "Preintermedia B", "Preintermedia A", "Intermedia", "Primera", "Veteranos"],
+      hockey: ["Décima", "Novena", "Octava", "Séptima", "Sexta", "Quinta", "Intermedia", "Primera", "Cuarta", "Mamis"]
+    };
+
+    const state = {
+      activeView: "public",
+      sportFilter: "all",
+      venueFilter: "all",
+      detailMatchId: "rugby-1",
+      rugbyOpMatchId: "rugby-1",
+      tvMatchId: "rugby-1",
+      loginMode: "account",
+      currentUser: { name: "Martín Fernández", role: "op_rugby", label: "Operador Rugby" },
+      userRoleFilter: "all",
+      arduinoFormat: "json",
+      boards: {
+        "cancha-principal": "rugby-1",
+        "cancha-hockey": "hockey-1"
+      },
+      pinUnlocked: {
+        "rugby-1": true,
+        "rugby-2": true,
+        "hockey-1": true
+      },
+      opSide: {
+        "rugby-1": "home",
+        "rugby-2": "home",
+        "hockey-1": "away"
+      },
+      seq: 18,
+      users: [
+        { id: "u-1", name: "Pablo Parola", email: "pablo@clublospinos.com.ar", role: "admin", scope: "Control total", active: true, lastLogin: "Hoy 11:40" },
+        { id: "u-2", name: "Martín Fernández", email: "m.fernandez@clublospinos.com.ar", role: "op_rugby", scope: "Rugby · Todas (M15+)", active: true, lastLogin: "Hoy 11:55" },
+        { id: "u-3", name: "Carolina Méndez", email: "c.mendez@clublospinos.com.ar", role: "op_hockey", scope: "Hockey · Todas", active: true, lastLogin: "Hoy 10:20" },
+        { id: "u-4", name: "Diego Suárez", email: "d.suarez@clublospinos.com.ar", role: "op_rugby", scope: "Rugby · Juveniles (M15–M19)", active: true, lastLogin: "Ayer 19:05" },
+        { id: "u-5", name: "Julián Castro", email: "j.castro@clublospinos.com.ar", role: "op_general", scope: "Rugby y Hockey", active: false, lastLogin: "Hace 18 días" }
+      ],
+      matches: [
+        {
+          id: "rugby-1",
+          sport: "rugby",
+          category: "Primera",
+          clubSide: "home",
+          homeTeam: "Club Los Pinos",
+          awayTeam: "San Marcos",
+          venue: "Club Los Pinos · Cancha 1",
+          status: "live",
+          period: "2T",
+          clockSec: 3725, // 62:05
+          clockRunning: true,
+          homeScore: 19,
+          awayScore: 14,
+          pin: "482915",
+          pinActive: true,
+          cards: { homeYellow: 1, homeRed: 0, awayYellow: 0, awayRed: 0 },
+          breakdown: {
+            home: { tries: 3, conv: 2, pen: 0, drop: 0 },
+            away: { tries: 2, conv: 2, pen: 0, drop: 0 }
+          },
+          events: [
+            { min: "60'", side: "home", label: "Try (+5)", pts: 5, kind: "try", player: "M. López" },
+            { min: "48'", side: "away", label: "Try (+5)", pts: 5, kind: "try", player: "" },
+            { min: "49'", side: "away", label: "Conversión (+2)", pts: 2, kind: "conv", player: "" },
+            { min: "34'", side: "home", label: "Tarjeta Amarilla (10')", pts: 0, cardType: "yellow", player: "#7" },
+            { min: "22'", side: "home", label: "Try (+5)", pts: 5, kind: "try", player: "J. Pérez" }
+          ]
+        },
+        {
+          id: "hockey-1",
+          sport: "hockey",
+          category: "Primera",
+          clubSide: "away",
+          homeTeam: "Lomas B",
+          awayTeam: "Club Los Pinos",
+          venue: "Sede Lomas B (Visitante)",
+          status: "live",
+          period: "Q3",
+          clockSec: 520, // 08:40
+          clockRunning: true,
+          homeScore: 1,
+          awayScore: 2,
+          pin: "739104",
+          pinActive: true,
+          cards: { homeGreen: 0, homeYellow: 1, homeRed: 0, awayGreen: 1, awayYellow: 0, awayRed: 0 },
+          events: [
+            { min: "Q3 06'", side: "away", label: "Gol Córner Corto (+1)", pts: 1, player: "V. García" },
+            { min: "Q2 11'", side: "home", label: "Gol de Jugada (+1)", pts: 1, player: "" },
+            { min: "Q1 09'", side: "away", label: "Gol de Jugada (+1)", pts: 1, player: "S. Díaz" }
+          ]
+        },
+        {
+          id: "rugby-2",
+          sport: "rugby",
+          category: "M19",
+          clubSide: "home",
+          homeTeam: "Club Los Pinos",
+          awayTeam: "San Marcos",
+          venue: "Club Los Pinos · Cancha 2",
+          status: "scheduled",
+          period: "15:30 hs",
+          clockSec: 0,
+          clockRunning: false,
+          homeScore: 0,
+          awayScore: 0,
+          pin: "615220",
+          pinActive: true,
+          cards: { homeYellow: 0, homeRed: 0, awayYellow: 0, awayRed: 0 },
+          breakdown: {
+            home: { tries: 0, conv: 0, pen: 0, drop: 0 },
+            away: { tries: 0, conv: 0, pen: 0, drop: 0 }
+          },
+          events: []
+        },
+        {
+          id: "hockey-2",
+          sport: "hockey",
+          category: "Quinta",
+          clubSide: "away",
+          homeTeam: "Lomas B",
+          awayTeam: "Club Los Pinos",
+          venue: "Sede Lomas B (Visitante)",
+          status: "finished",
+          period: "FIN",
+          clockSec: 900,
+          clockRunning: false,
+          homeScore: 0,
+          awayScore: 3,
+          pin: "904112",
+          pinActive: false,
+          cards: { homeGreen: 0, homeYellow: 0, homeRed: 0, awayGreen: 0, awayYellow: 0, awayRed: 0 },
+          events: [
+            { min: "Q4 12'", side: "away", label: "Gol de Jugada (+1)", pts: 1, player: "C. Ruiz" },
+            { min: "Q2 05'", side: "away", label: "Gol de Penal (+1)", pts: 1, player: "" },
+            { min: "Q1 04'", side: "away", label: "Gol Córner Corto (+1)", pts: 1, player: "M. Torres" }
+          ]
+        }
+      ]
+    };
+
+    function fmtClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function getMatch(id) {
+      return state.matches.find(m => m.id === id) || state.matches[0];
+    }
+
+    // Reloj vivo de simulación cada segundo (actualiza solo textos de reloj sin perder foco en inputs)
+    setInterval(() => {
+      let changed = false;
+      for (const m of state.matches) {
+        if (m.status === "live" && m.clockRunning) {
+          m.clockSec += 1;
+          changed = true;
+          document.querySelectorAll(`[data-clock-match="${m.id}"]`).forEach(el => {
+            el.textContent = fmtClock(m.clockSec);
+          });
+          document.querySelectorAll(`[data-badge-clock-match="${m.id}"]`).forEach(el => {
+            el.textContent = `${m.period} · ${fmtClock(m.clockSec)}`;
+          });
+        }
+      }
+      if (changed && state.activeView === "admin") {
+        renderArduinoPanel();
+      }
+    }, 1000);
+
+    // Tab navigation
+    function switchView(viewId) {
+      state.activeView = viewId;
+      document.querySelectorAll(".wf-tab").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+      renderAll();
+    }
+
+    document.getElementById("navTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".wf-tab");
+      if (btn) switchView(btn.dataset.view);
+    });
+
+    document.getElementById("sportFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.sportFilter = btn.dataset.sport;
+      document.querySelectorAll("#sportFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderPublic();
+    });
+
+    document.getElementById("venueFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.venueFilter = btn.dataset.venue;
+      document.querySelectorAll("#venueFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderPublic();
+    });
+
+    document.getElementById("userRoleFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.userRoleFilter = btn.dataset.role;
+      document.querySelectorAll("#userRoleFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderUsers();
+    });
+
+    function selectDetailMatch(id) {
+      state.detailMatchId = id;
+      switchView("detail");
+    }
+
+    function renderPublic() {
+      const container = document.getElementById("publicMatchList");
+      const filtered = state.matches.filter(m =>
+        (state.sportFilter === "all" || m.sport === state.sportFilter) &&
+        (state.venueFilter === "all" || m.clubSide === state.venueFilter)
+      );
+
+      const groups = [
+        ["live", "En Vivo ahora"],
+        ["scheduled", "Próximos hoy"],
+        ["finished", "Finalizados"]
+      ];
+
+      let html = "";
+      for (const [st, title] of groups) {
+        const list = filtered.filter(m => m.status === st);
+        if (!list.length) continue;
+        html += `<div class="section-kicker">${title}</div>`;
+        for (const m of list) {
+          const isClubHome = m.clubSide === "home";
+          const statusBadge = m.status === "live"
+            ? `<span class="badge badge-live" data-badge-clock-match="${m.id}">${m.period} · ${fmtClock(m.clockSec)}</span>`
+            : m.status === "scheduled"
+              ? `<span class="badge badge-sched">${m.period}</span>`
+              : `<span class="badge badge-done">FINAL</span>`;
+          const sportBadge = m.sport === "rugby"
+            ? `<span class="badge badge-rugby">🏉 Rugby · ${m.category}</span>`
+            : `<span class="badge badge-hockey">🏑 Hockey · ${m.category}</span>`;
+          const sideBadge = isClubHome
+            ? `<span class="badge badge-home">LOCAL</span>`
+            : `<span class="badge badge-away">VISITANTE</span>`;
+
+          html += `
+            <div class="match-card ${m.status === "live" ? "live" : ""}" onclick="selectDetailMatch('${m.id}')">
+              <div class="match-meta">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">${sportBadge}${sideBadge}</div>
+                ${statusBadge}
+              </div>
+              <div class="match-score-row">
+                <div class="team-col">
+                  <span class="team-name ${isClubHome ? "club" : ""}">${m.homeTeam}</span>
+                  <span class="team-role">Local</span>
+                </div>
+                <div class="score-pill">${m.status === "scheduled" ? "vs" : `${m.homeScore} - ${m.awayScore}`}</div>
+                <div class="team-col right">
+                  <span class="team-name ${!isClubHome ? "club" : ""}">${m.awayTeam}</span>
+                  <span class="team-role">Visitante</span>
+                </div>
+              </div>
+              <div class="match-foot">
+                <span>${m.venue}</span>
+                <span style="color:var(--pine-700);font-weight:700;">Ver detalle →</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = html || `<div style="text-align:center;color:var(--slate-500);padding:24px;font-size:13px;">No hay partidos para ese filtro.</div>`;
+    }
+
+    function renderDetail() {
+      const m = getMatch(state.detailMatchId);
+      const isClubHome = m.clubSide === "home";
+      document.getElementById("detailHeaderBadge").textContent = m.status === "live" ? `${m.period} · ${fmtClock(m.clockSec)}` : m.period;
+      document.getElementById("detailMetaLine").textContent = `${m.sport.toUpperCase()} · ${m.category} · ${isClubHome ? "LOCAL" : "VISITANTE"} · ${m.venue}`;
+
+      const wsText = encodeURIComponent(
+        `Club Los Pinos (${m.sport.toUpperCase()} ${m.category} - ${isClubHome ? "Local" : "Visitante"}): ${m.homeTeam} ${m.homeScore} - ${m.awayScore} ${m.awayTeam} (${m.period} ${fmtClock(m.clockSec)})`
+      );
+
+      const timelineHtml = m.events.length
+        ? m.events.map(ev => `
+            <div class="tl-item">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="tl-min">${ev.min}</span>
+                <div>
+                  <div style="font-weight:700;">${ev.label}</div>
+                  <div style="font-size:11px;color:var(--slate-500);">
+                    ${ev.side === "home" ? m.homeTeam : m.awayTeam}${ev.player ? " · " + ev.player : ""}
+                  </div>
+                </div>
+              </div>
+              ${ev.pts > 0 ? `<span class="badge badge-rugby">+${ev.pts}</span>` : ""}
+            </div>
+          `).join("")
+        : `<div style="text-align:center;color:var(--slate-500);font-size:12.5px;padding:16px;">Aún sin eventos registrados.</div>`;
+
+      document.getElementById("detailContent").innerHTML = `
+        <div class="op-scoreboard">
+          <div style="font-size:11px;letter-spacing:0.08em;color:#bbf7d0;font-weight:700;">
+            ${m.period} ${m.status === "live" ? "· EN VIVO" : ""}
+          </div>
+          <div class="op-clock" data-clock-match="${m.id}">${fmtClock(m.clockSec)}</div>
+          <div class="op-scores">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:${isClubHome ? "#4ade80" : "#e2e8f0"};">${m.homeTeam}</div>
+              <div class="op-big-num">${m.homeScore}</div>
+            </div>
+            <div style="font-size:18px;opacity:0.5;">—</div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:${!isClubHome ? "#4ade80" : "#e2e8f0"};">${m.awayTeam}</div>
+              <div class="op-big-num">${m.awayScore}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-kicker">Cronología minuto a minuto</div>
+        <div class="timeline">${timelineHtml}</div>
+
+        <a class="btn btn-green btn-block" style="text-decoration:none;margin-top:auto;"
+           href="https://wa.me/?text=${wsText}" target="_blank" rel="noopener">
+          Compartir resultado por WhatsApp
+        </a>
+      `;
+    }
+
+    function ensureRugbyBreakdown(m) {
+      if (!m.breakdown) {
+        m.breakdown = {
+          home: { tries: 0, conv: 0, pen: 0, drop: 0 },
+          away: { tries: 0, conv: 0, pen: 0, drop: 0 }
+        };
+      }
+      return m.breakdown;
+    }
+
+    function selectRugbyOpMatch() {
+      const sel = document.getElementById("rugbyMatchPicker");
+      if (sel) state.rugbyOpMatchId = sel.value;
+      renderOperator(state.rugbyOpMatchId, "opRugbyBody");
+    }
+
+    function toggleRugbyPinLock() {
+      const id = state.rugbyOpMatchId;
+      state.pinUnlocked[id] = !state.pinUnlocked[id];
+      renderOperator(id, "opRugbyBody");
+    }
+
+    function adjustClock(matchId, deltaSec) {
+      const m = getMatch(matchId);
+      m.clockSec = Math.max(0, m.clockSec + deltaSec);
+      state.seq += 1;
+      renderAll();
+    }
+
+    function editEventPlayer(matchId, idx) {
+      const m = getMatch(matchId);
+      const ev = m.events[idx];
+      if (!ev) return;
+      const name = prompt("Nombre o dorsal del jugador (opcional):", ev.player || "");
+      if (name === null) return;
+      ev.player = name.trim();
+      renderAll();
+    }
+
+    function renderRugbyPicker() {
+      const picker = document.getElementById("rugbyMatchPicker");
+      if (!picker) return;
+      const rugbyMatches = state.matches.filter(m => m.sport === "rugby");
+      if (!rugbyMatches.find(m => m.id === state.rugbyOpMatchId) && rugbyMatches.length) {
+        state.rugbyOpMatchId = rugbyMatches[0].id;
+      }
+      picker.innerHTML = rugbyMatches.map(m =>
+        `<option value="${m.id}" ${m.id === state.rugbyOpMatchId ? "selected" : ""}>🏉 ${m.category} · ${m.homeTeam} vs ${m.awayTeam} (${m.status === "live" ? "EN VIVO" : m.period})</option>`
+      ).join("");
+
+      const activeM = getMatch(state.rugbyOpMatchId);
+      const titleEl = document.getElementById("rugbyOpTitle");
+      const subEl = document.getElementById("rugbyOpSub");
+      const badgeEl = document.getElementById("rugbyStatusBadge");
+      const lockBtn = document.getElementById("rugbyLockToggleBtn");
+      if (titleEl) titleEl.textContent = `Operador · Rugby ${activeM.category}`;
+      if (subEl) subEl.textContent = `${activeM.clubSide === "home" ? "Local" : "Visitante"} · ${activeM.venue}`;
+      if (badgeEl) {
+        badgeEl.textContent = activeM.status === "live" ? "EN VIVO" : activeM.period.toUpperCase();
+        badgeEl.className = activeM.status === "live" ? "badge badge-live" : "badge badge-sched";
+      }
+      if (lockBtn) {
+        const unlocked = state.pinUnlocked[activeM.id] !== false;
+        lockBtn.textContent = unlocked ? "🔒 Simular pantalla PIN" : "🔓 Ver consola desbloqueada";
+      }
+    }
+
+    function renderOperator(matchId, containerId) {
+      const m = getMatch(matchId);
+      const el = document.getElementById(containerId);
+      if (containerId === "opRugbyBody") renderRugbyPicker();
+
+      // Pantalla de PIN temporal
+      if (state.pinUnlocked[matchId] === false) {
+        el.innerHTML = `
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:14px;padding:18px;margin-top:16px;">
+            <div style="font-weight:800;font-size:16px;color:var(--pine-900);margin-bottom:6px;">🔐 Acceso de Operador en Cancha</div>
+            <p style="font-size:12.5px;color:var(--slate-500);margin:0 0 14px 0;">
+              Ingresá el <strong>PIN temporal de 6 dígitos</strong> compartido por Administración para operar <strong>${m.homeTeam} vs ${m.awayTeam}</strong>.
+            </p>
+            <input class="input" id="pinInput-${matchId}" placeholder="Ej: ${m.pin}" maxlength="6"
+                   style="text-align:center;font-size:22px;font-family:monospace;letter-spacing:0.25em;margin-bottom:10px;" />
+            <button class="btn btn-pine btn-block" onclick="unlockPin('${matchId}')">Validar PIN e Ingresar</button>
+            <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="quickFillPin('${matchId}')">
+              Autocompletar PIN demo (${m.pin})
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const selSide = state.opSide[matchId] || "home";
+      const isRugby = m.sport === "rugby";
+      const periods = isRugby ? ["1T", "ET", "2T", "FIN"] : ["Q1", "Q2", "ET", "Q3", "Q4", "FIN"];
+
+      let breakdownHtml = "";
+      if (isRugby) {
+        const bd = ensureRugbyBreakdown(m);
+        breakdownHtml = `
+          <div class="breakdown-bar">
+            <div>
+              T:${bd.home.tries} C:${bd.home.conv} P:${bd.home.pen} D:${bd.home.drop}
+              ${m.cards.homeYellow ? `<span class="sinbin-pill">🟨 ${m.cards.homeYellow}</span>` : ""}
+              ${m.cards.homeRed ? `<span class="redcard-pill">🟥 ${m.cards.homeRed}</span>` : ""}
+            </div>
+            <div>
+              ${m.cards.awayYellow ? `<span class="sinbin-pill">🟨 ${m.cards.awayYellow}</span>` : ""}
+              ${m.cards.awayRed ? `<span class="redcard-pill">🟥 ${m.cards.awayRed}</span>` : ""}
+              T:${bd.away.tries} C:${bd.away.conv} P:${bd.away.pen} D:${bd.away.drop}
+            </div>
+          </div>
+        `;
+      }
+
+      const scoringButtons = isRugby
+        ? `
+          <div class="pad-grid">
+            <button class="pad-btn pad-try" onclick="addEvent('${matchId}', 'Try (+5)', 5, '', 'try')">+5 TRY<small>Anotación principal</small></button>
+            <button class="pad-btn pad-conv" onclick="addEvent('${matchId}', 'Conversión (+2)', 2, '', 'conv')">+2 CONV<small>Patada post-try</small></button>
+            <button class="pad-btn pad-pen" onclick="addEvent('${matchId}', 'Penal (+3)', 3, '', 'pen')">+3 PENAL<small>A los palos</small></button>
+            <button class="pad-btn pad-drop" onclick="addEvent('${matchId}', 'Drop (+3)', 3, '', 'drop')">+3 DROP<small>Drop-goal</small></button>
+          </div>
+          <div class="pad-grid-3">
+            <button class="pad-btn pad-ptry" onclick="addEvent('${matchId}', 'Try Penal (+7)', 7, '', 'try')">+7 T. PENAL<small>Automático</small></button>
+            <button class="pad-btn pad-yellow" onclick="addEvent('${matchId}', 'Tarjeta Amarilla (10\\')', 0, 'yellow')">🟨 AMARILLA<small>10' Sin Bin</small></button>
+            <button class="pad-btn pad-red" onclick="addEvent('${matchId}', 'Tarjeta Roja', 0, 'red')">🟥 ROJA<small>Expulsión</small></button>
+          </div>
+        `
+        : `
+          <div class="pad-grid">
+            <button class="pad-btn pad-try" onclick="addEvent('${matchId}', 'Gol de Jugada (+1)', 1)">+1 GOL JUGADA<small>Tanto normal</small></button>
+            <button class="pad-btn pad-conv" onclick="addEvent('${matchId}', 'Gol Córner Corto (+1)', 1)">+1 CÓRNER CORTO<small>Penalty corner</small></button>
+            <button class="pad-btn pad-pen" style="grid-column: span 2;" onclick="addEvent('${matchId}', 'Gol de Penal (+1)', 1)">+1 GOL DE PENAL<small>Stroke</small></button>
+            <button class="pad-btn pad-green" onclick="addEvent('${matchId}', 'Tarjeta Verde (2\\')', 0, 'green')">🟩 VERDE<small>2 min</small></button>
+            <button class="pad-btn pad-yellow" onclick="addEvent('${matchId}', 'Tarjeta Amarilla (5\\')', 0, 'yellow')">🟨 AMARILLA<small>5 / 10 min</small></button>
+            <button class="pad-btn pad-red" style="grid-column: span 2;" onclick="addEvent('${matchId}', 'Tarjeta Roja', 0, 'red')">🟥 TARJETA ROJA<small>Expulsión</small></button>
+          </div>
+        `;
+
+      const recentMini = m.events.slice(0, 3).map((ev, idx) => `
+        <div class="tl-item" style="padding:6px 9px;font-size:11.5px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="tl-min" style="min-width:34px;">${ev.min}</span>
+            <span><strong>${ev.label}</strong> · ${ev.side === "home" ? m.homeTeam : m.awayTeam}${ev.player ? ` (${ev.player})` : ""}</span>
+          </div>
+          <button class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:10.5px;" onclick="editEventPlayer('${matchId}', ${idx})" title="Agregar o editar jugador">✏️</button>
+        </div>
+      `).join("");
+
+      const sessionLabel = isRugby && state.currentUser
+        ? `👤 ${state.currentUser.name} (${state.currentUser.label})`
+        : `🔑 PIN ACTIVO · ${m.period}`;
+
+      el.innerHTML = `
+        <div class="op-scoreboard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+            <span style="font-size:10.5px;color:#86efac;font-weight:700;text-align:left;">${sessionLabel}</span>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;padding:4px 9px;" onclick="toggleClock('${matchId}')">
+              ${m.clockRunning ? "⏸ Pausar" : "▶ Iniciar"}
+            </button>
+          </div>
+          <div class="op-clock" data-clock-match="${m.id}">${fmtClock(m.clockSec)}</div>
+          <div class="clock-ctrl-row">
+            <button class="clock-mini-btn" onclick="adjustClock('${matchId}', -60)">-1m</button>
+            <button class="clock-mini-btn" onclick="adjustClock('${matchId}', -10)">-10s</button>
+            <button class="clock-mini-btn" onclick="adjustClock('${matchId}', 10)">+10s</button>
+            <button class="clock-mini-btn" onclick="adjustClock('${matchId}', 60)">+1m</button>
+          </div>
+          <div class="op-scores">
+            <div><div style="font-size:11px;color:${m.clubSide === "home" ? "#4ade80" : "#e2e8f0"};font-weight:700;">${m.homeTeam}</div><div class="op-big-num">${m.homeScore}</div></div>
+            <div style="opacity:0.4;">-</div>
+            <div><div style="font-size:11px;color:${m.clubSide === "away" ? "#4ade80" : "#e2e8f0"};font-weight:700;">${m.awayTeam}</div><div class="op-big-num">${m.awayScore}</div></div>
+          </div>
+          ${breakdownHtml}
+          <div class="chip-row" style="justify-content:center;margin-top:9px;">
+            ${periods.map(p => `<button class="chip ${m.period === p ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setPeriod('${matchId}','${p}')">${p}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="team-toggle">
+          <button class="team-btn ${selSide === "home" ? "selected" : ""}" onclick="setOpSide('${matchId}','home')">
+            ${m.clubSide === "home" ? "🌲 " : ""}${m.homeTeam}
+          </button>
+          <button class="team-btn ${selSide === "away" ? "selected" : ""}" onclick="setOpSide('${matchId}','away')">
+            ${m.clubSide === "away" ? "🌲 " : ""}${m.awayTeam}
+          </button>
+        </div>
+
+        <input class="input" id="playerInput-${matchId}" placeholder="Jugador / Dorsal (OPTATIVO — dejá vacío para cargar ya)" />
+
+        ${scoringButtons}
+
+        <button class="btn btn-outline btn-block btn-sm" onclick="undoLast('${matchId}')">
+          ↩ Deshacer último evento (${m.events[0] ? m.events[0].label : "sin eventos"})
+        </button>
+
+        ${recentMini ? `<div style="display:flex;flex-direction:column;gap:5px;"><div class="section-kicker" style="margin:0;">Últimos eventos (✏️ para sumar jugador después)</div>${recentMini}</div>` : ""}
+      `;
+    }
+
+    function unlockPin(matchId) {
+      const m = getMatch(matchId);
+      const val = (document.getElementById(`pinInput-${matchId}`)?.value || "").trim();
+      if (val === m.pin) {
+        state.pinUnlocked[matchId] = true;
+        renderAll();
+      } else {
+        alert(`PIN inválido. Usá el PIN de prueba: ${m.pin}`);
+      }
+    }
+    function quickFillPin(matchId) {
+      const m = getMatch(matchId);
+      const inp = document.getElementById(`pinInput-${matchId}`);
+      if (inp) inp.value = m.pin;
+      unlockPin(matchId);
+    }
+    function setOpSide(matchId, side) {
+      state.opSide[matchId] = side;
+      renderAll();
+    }
+    function toggleClock(matchId) {
+      const m = getMatch(matchId);
+      m.clockRunning = !m.clockRunning;
+      state.seq += 1;
+      renderAll();
+    }
+    function setPeriod(matchId, period) {
+      const m = getMatch(matchId);
+      m.period = period;
+      if (period === "FIN") { m.status = "finished"; m.clockRunning = false; }
+      else { m.status = "live"; }
+      state.seq += 1;
+      renderAll();
+    }
+    function addEvent(matchId, label, pts, cardType, kind) {
+      const m = getMatch(matchId);
+      const side = state.opSide[matchId] || "home";
+      const player = (document.getElementById(`playerInput-${matchId}`)?.value || "").trim();
+      if (side === "home") m.homeScore += pts;
+      else m.awayScore += pts;
+
+      if (m.sport === "rugby" && kind) {
+        const bd = ensureRugbyBreakdown(m)[side];
+        if (kind === "try") bd.tries += 1;
+        if (kind === "conv") bd.conv += 1;
+        if (kind === "pen") bd.pen += 1;
+        if (kind === "drop") bd.drop += 1;
+      }
+
+      if (cardType === "yellow") m.cards[side === "home" ? "homeYellow" : "awayYellow"] = (m.cards[side === "home" ? "homeYellow" : "awayYellow"] || 0) + 1;
+      if (cardType === "red") m.cards[side === "home" ? "homeRed" : "awayRed"] = (m.cards[side === "home" ? "homeRed" : "awayRed"] || 0) + 1;
+      if (cardType === "green") m.cards[side === "home" ? "homeGreen" : "awayGreen"] = (m.cards[side === "home" ? "homeGreen" : "awayGreen"] || 0) + 1;
+
+      const minLabel = m.sport === "hockey"
+        ? `${m.period} ${String(Math.floor(m.clockSec / 60)).padStart(2, "0")}'`
+        : `${Math.floor(m.clockSec / 60)}'`;
+
+      m.events.unshift({ min: minLabel, side, label, pts, cardType: cardType || "", kind: kind || "", player });
+      state.seq += 1;
+      renderAll();
+    }
+    function undoLast(matchId) {
+      const m = getMatch(matchId);
+      const last = m.events.shift();
+      if (!last) return;
+      if (last.side === "home") m.homeScore = Math.max(0, m.homeScore - last.pts);
+      else m.awayScore = Math.max(0, m.awayScore - last.pts);
+      if (m.sport === "rugby" && last.kind) {
+        const bd = ensureRugbyBreakdown(m)[last.side];
+        if (last.kind === "try") bd.tries = Math.max(0, bd.tries - 1);
+        if (last.kind === "conv") bd.conv = Math.max(0, bd.conv - 1);
+        if (last.kind === "pen") bd.pen = Math.max(0, bd.pen - 1);
+        if (last.kind === "drop") bd.drop = Math.max(0, bd.drop - 1);
+      }
+      if (last.cardType === "yellow") {
+        const k = last.side === "home" ? "homeYellow" : "awayYellow";
+        m.cards[k] = Math.max(0, (m.cards[k] || 0) - 1);
+      }
+      if (last.cardType === "red") {
+        const k = last.side === "home" ? "homeRed" : "awayRed";
+        m.cards[k] = Math.max(0, (m.cards[k] || 0) - 1);
+      }
+      if (last.cardType === "green") {
+        const k = last.side === "home" ? "homeGreen" : "awayGreen";
+        m.cards[k] = Math.max(0, (m.cards[k] || 0) - 1);
+      }
+      state.seq += 1;
+      renderAll();
+    }
+
+    function setTvMatch(id) {
+      state.tvMatchId = id;
+      document.getElementById("tvBtnRugby").classList.toggle("active", id === "rugby-1");
+      document.getElementById("tvBtnHockey").classList.toggle("active", id === "hockey-1");
+      renderTv();
+    }
+
+    function renderTv() {
+      const m = getMatch(state.tvMatchId);
+      const isClubHome = m.clubSide === "home";
+      const others = state.matches.filter(x => x.id !== m.id);
+
+      document.getElementById("tvScreen").innerHTML = `
+        <div class="tv-top">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="wf-crest" style="width:42px;height:42px;font-size:17px;">LP</div>
+            <div>
+              <div style="font-size:12px;letter-spacing:0.12em;color:#86efac;font-weight:800;">CLUB LOS PINOS · MARCADOR EN VIVO</div>
+              <div style="font-size:20px;font-weight:800;">${m.sport.toUpperCase()} · ${m.category} · ${isClubHome ? "LOCAL" : "VISITANTE"}</div>
+            </div>
+          </div>
+          <span class="badge badge-live" style="font-size:14px;padding:6px 14px;">${m.status === "live" ? "EN VIVO" : m.period}</span>
+        </div>
+
+        <div class="tv-main">
+          <div>
+            <div style="font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;">LOCAL</div>
+            <div class="tv-team-name ${isClubHome ? "club" : ""}">${m.homeTeam.toUpperCase()}</div>
+            <div class="tv-score">${m.homeScore}</div>
+          </div>
+
+          <div class="tv-center-clock">
+            <div class="tv-period">${m.period}</div>
+            <div class="tv-time" data-clock-match="${m.id}">${fmtClock(m.clockSec)}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:6px;">${m.events[0] ? `Último: ${m.events[0].min} ${m.events[0].label}` : m.venue}</div>
+          </div>
+
+          <div>
+            <div style="font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;">VISITANTE</div>
+            <div class="tv-team-name ${!isClubHome ? "club" : ""}">${m.awayTeam.toUpperCase()}</div>
+            <div class="tv-score">${m.awayScore}</div>
+          </div>
+        </div>
+
+        <div class="tv-ticker">
+          <strong style="color:#4ade80;letter-spacing:0.06em;">OTROS PARTIDOS:</strong>
+          ${others.map(o => `
+            <span class="tv-ticker-item">
+              <span class="badge ${o.sport === "rugby" ? "badge-rugby" : "badge-hockey"}">${o.sport === "rugby" ? "RUG" : "HOC"} ${o.category}</span>
+              <strong>${o.homeTeam} ${o.status === "scheduled" ? "vs" : `${o.homeScore}-${o.awayScore}`} ${o.awayTeam}</strong>
+              <span style="opacity:0.7;">(${o.period})</span>
+            </span>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function refreshAdminCategories() {
+      const sport = document.getElementById("admSport").value;
+      const sel = document.getElementById("admCategory");
+      sel.innerHTML = CATEGORIES[sport].map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function createDemoMatch() {
+      const sport = document.getElementById("admSport").value;
+      const category = document.getElementById("admCategory").value;
+      const clubSide = document.getElementById("admSide").value;
+      const rival = (document.getElementById("admRival").value || "Rival").trim();
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
+      const id = `${sport}-${Date.now()}`;
+
+      state.matches.unshift({
+        id,
+        sport,
+        category,
+        clubSide,
+        homeTeam: clubSide === "home" ? "Club Los Pinos" : rival,
+        awayTeam: clubSide === "home" ? rival : "Club Los Pinos",
+        venue: clubSide === "home" ? "Club Los Pinos" : `Sede ${rival} (Visitante)`,
+        status: "scheduled",
+        period: "Hoy",
+        clockSec: 0,
+        clockRunning: false,
+        homeScore: 0,
+        awayScore: 0,
+        pin,
+        pinActive: true,
+        cards: { homeYellow: 0, homeRed: 0, awayYellow: 0, awayRed: 0 },
+        events: []
+      });
+      state.seq += 1;
+      renderAll();
+    }
+
+    function togglePinActive(id) {
+      const m = getMatch(id);
+      m.pinActive = !m.pinActive;
+      renderAdmin();
+    }
+
+    function assignBoardMatch() {
+      const board = document.getElementById("boardSelect").value;
+      const matchId = document.getElementById("boardMatchSelect").value;
+      state.boards[board] = matchId;
+      state.seq += 1;
+      renderArduinoPanel();
+    }
+
+    function setArduinoFormat(fmt) {
+      state.arduinoFormat = fmt;
+      document.getElementById("fmtJsonBtn").classList.toggle("active", fmt === "json");
+      document.getElementById("fmtCsvBtn").classList.toggle("active", fmt === "csv");
+      renderArduinoPanel();
+    }
+
+    function renderArduinoPanel() {
+      const board = document.getElementById("boardSelect").value;
+      const matchSel = document.getElementById("boardMatchSelect");
+      const currentMatchId = state.boards[board] || state.matches[0].id;
+      matchSel.innerHTML = state.matches
+        .map(m => `<option value="${m.id}" ${m.id === currentMatchId ? "selected" : ""}>${m.sport.toUpperCase()} ${m.category} — ${m.homeTeam} vs ${m.awayTeam}</option>`)
+        .join("");
+
+      const m = getMatch(currentMatchId);
+      const clockDisplay = fmtClock(m.clockSec);
+      const payload = {
+        board,
+        active: m.status === "live",
+        sport: m.sport,
+        category: m.category,
+        status: m.status,
+        period: m.period,
+        homeName: m.homeTeam.toUpperCase().slice(0, 12),
+        awayName: m.awayTeam.toUpperCase().slice(0, 12),
+        homeScore: m.homeScore,
+        awayScore: m.awayScore,
+        clockSec: m.clockSec,
+        clockDisplay,
+        clockRunning: m.clockRunning,
+        homeYellow: m.cards.homeYellow || 0,
+        awayYellow: m.cards.awayYellow || 0,
+        homeRed: m.cards.homeRed || 0,
+        awayRed: m.cards.awayRed || 0,
+        seq: state.seq
+      };
+
+      document.getElementById("ledPreview").innerHTML = `
+        <div><div style="font-size:11px;color:#94a3b8;text-shadow:none;">${payload.homeName}</div><div class="led-num">${String(payload.homeScore).padStart(2,"0")}</div></div>
+        <div><div style="font-size:11px;color:#facc15;">${payload.period}</div><div class="led-clock">${payload.clockDisplay}</div></div>
+        <div><div style="font-size:11px;color:#94a3b8;text-shadow:none;">${payload.awayName}</div><div class="led-num">${String(payload.awayScore).padStart(2,"0")}</div></div>
+      `;
+
+      const qs = state.arduinoFormat === "csv" ? "?format=csv" : "";
+      document.getElementById("arduinoUrlLabel").textContent = `GET /api/board/${board}${qs}`;
+      document.getElementById("arduinoPayload").textContent = state.arduinoFormat === "json"
+        ? JSON.stringify(payload, null, 2)
+        : `${payload.active ? 1 : 0}|${payload.sport}|${payload.period}|${payload.homeName}|${payload.homeScore}|${payload.awayName}|${payload.awayScore}|${payload.clockDisplay}|${payload.clockRunning ? 1 : 0}|${payload.seq}`;
+    }
+
+    function renderAdmin() {
+      const listEl = document.getElementById("adminMatchList");
+      listEl.innerHTML = state.matches.map(m => `
+        <div style="border:1px solid var(--slate-200);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${m.sport.toUpperCase()} ${m.category} · ${m.homeTeam} ${m.homeScore}-${m.awayScore} ${m.awayTeam}</div>
+            <div style="font-size:11.5px;color:var(--slate-500);">
+              PIN Temporal: <code style="font-weight:800;color:var(--pine-800);">${m.pin}</code>
+              · Estado PIN: <strong>${m.pinActive ? "Activo" : "Revocado"}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <a class="btn btn-green btn-sm" style="text-decoration:none;" target="_blank"
+               href="https://wa.me/?text=${encodeURIComponent(`Link operador ${m.sport.toUpperCase()} ${m.category}: /operador/${m.id} — PIN temporal: ${m.pin}`)}">
+              WhatsApp PIN
+            </a>
+            <button class="btn btn-outline btn-sm" onclick="togglePinActive('${m.id}')">
+              ${m.pinActive ? "Revocar" : "Reactivar"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+      renderArduinoPanel();
+    }
+
+    // ==================== LOGIN LOGIC ====================
+    function setLoginMode(mode) {
+      state.loginMode = mode;
+      document.getElementById("loginTabAccount").classList.toggle("active", mode === "account");
+      document.getElementById("loginTabPin").classList.toggle("active", mode === "pin");
+      document.getElementById("loginAccountForm").style.display = mode === "account" ? "flex" : "none";
+      document.getElementById("loginPinForm").style.display = mode === "pin" ? "flex" : "none";
+      document.getElementById("loginFeedback").innerHTML = "";
+    }
+
+    function toggleLoginPass() {
+      const inp = document.getElementById("loginPass");
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function sendDemoReset() {
+      const email = (document.getElementById("loginEmail")?.value || "tu correo").trim();
+      document.getElementById("loginFeedback").innerHTML = `<div class="toast-ok">📧 Enviamos un link de recuperación a <strong>${email}</strong>.</div>`;
+    }
+
+    function doDemoAccountLogin() {
+      const email = (document.getElementById("loginEmail")?.value || "").trim().toLowerCase();
+      const found = state.users.find(u => u.email.toLowerCase() === email);
+      if (found && !found.active) {
+        document.getElementById("loginFeedback").innerHTML = `<div class="toast-err">⛔ Tu cuenta está suspendida. Contactá a un Administrador.</div>`;
+        return;
+      }
+      if (found && found.role === "op_rugby") {
+        state.currentUser = { name: found.name, role: "op_rugby", label: "Operador Rugby" };
+        state.pinUnlocked[state.rugbyOpMatchId] = true;
+        switchView("op-rugby");
+        return;
+      }
+      if (found && found.role === "op_hockey") {
+        state.currentUser = { name: found.name, role: "op_hockey", label: "Operador Hockey" };
+        state.pinUnlocked["hockey-1"] = true;
+        switchView("op-hockey");
+        return;
+      }
+      state.currentUser = { name: found ? found.name : "Admin Club", role: "admin", label: "Admin" };
+      switchView("admin");
+    }
+
+    function quickRoleLogin(target) {
+      if (target === "admin") {
+        state.currentUser = { name: "Pablo Parola", role: "admin", label: "Admin" };
+        switchView("users");
+      } else {
+        state.currentUser = { name: "Martín Fernández", role: "op_rugby", label: "Operador Rugby" };
+        state.pinUnlocked[state.rugbyOpMatchId] = true;
+        switchView("op-rugby");
+      }
+    }
+
+    function renderLoginPinMatches() {
+      const sel = document.getElementById("loginPinMatch");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = state.matches.map(m =>
+        `<option value="${m.id}">${m.sport === "rugby" ? "🏉" : "🏑"} ${m.category} · ${m.homeTeam} vs ${m.awayTeam} (PIN ${m.pinActive ? "activo" : "revocado"})</option>`
+      ).join("");
+      if (prev && state.matches.some(m => m.id === prev)) sel.value = prev;
+    }
+
+    function autofillLoginPin() {
+      const id = document.getElementById("loginPinMatch")?.value;
+      const m = getMatch(id);
+      const inp = document.getElementById("loginPinCode");
+      if (inp && m) inp.value = m.pin;
+    }
+
+    function doDemoPinLogin() {
+      const id = document.getElementById("loginPinMatch")?.value;
+      const code = (document.getElementById("loginPinCode")?.value || "").trim();
+      const m = getMatch(id);
+      const fb = document.getElementById("loginFeedback");
+      if (!m.pinActive) {
+        fb.innerHTML = `<div class="toast-err">⛔ El PIN de este partido fue revocado por Administración.</div>`;
+        return;
+      }
+      if (code !== m.pin) {
+        fb.innerHTML = `<div class="toast-err">❌ PIN incorrecto. Probá con <code>${m.pin}</code>.</div>`;
+        return;
+      }
+      fb.innerHTML = "";
+      state.pinUnlocked[m.id] = true;
+      state.currentUser = null;
+      if (m.sport === "rugby") {
+        state.rugbyOpMatchId = m.id;
+        switchView("op-rugby");
+      } else {
+        switchView("op-hockey");
+      }
+    }
+
+    // ==================== USERS ADMIN LOGIC ====================
+    const ROLE_META = {
+      admin: { label: "Admin", cls: "role-badge-admin" },
+      op_rugby: { label: "Op. Rugby", cls: "role-badge-rugby" },
+      op_hockey: { label: "Op. Hockey", cls: "role-badge-hockey" },
+      op_general: { label: "Op. General", cls: "role-badge-general" }
+    };
+
+    function refreshNewUserScope() {
+      const role = document.getElementById("newUserRole")?.value || "op_rugby";
+      const sel = document.getElementById("newUserScope");
+      if (!sel) return;
+      const options = role === "admin"
+        ? ["Control total"]
+        : role === "op_general"
+          ? ["Rugby y Hockey (Todas)"]
+          : role === "op_rugby"
+            ? ["Rugby · Todas (M15+)", "Rugby · Plantel Superior", "Rugby · Juveniles (M15–M19)", "Rugby · Veteranos"]
+            : ["Hockey · Todas", "Hockey · Menores (10ma a 5ta)", "Hockey · Plantel Superior / Mamis"];
+      sel.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join("");
+    }
+
+    function createDemoUser() {
+      const name = (document.getElementById("newUserName")?.value || "").trim();
+      const email = (document.getElementById("newUserEmail")?.value || "").trim();
+      const role = document.getElementById("newUserRole")?.value || "op_rugby";
+      const scope = document.getElementById("newUserScope")?.value || "Todas";
+      const fb = document.getElementById("usersFeedback");
+      if (!name || !email || !email.includes("@")) {
+        fb.innerHTML = `<div class="toast-err">Completá nombre y un correo válido para crear el usuario.</div>`;
+        return;
+      }
+      state.users.unshift({
+        id: "u-" + Date.now(),
+        name,
+        email,
+        role,
+        scope,
+        active: true,
+        lastLogin: "Invitación pendiente"
+      });
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserEmail").value = "";
+      fb.innerHTML = `<div class="toast-ok">✅ Usuario <strong>${name}</strong> creado. Se envió mail a <strong>${email}</strong> para definir contraseña.</div>`;
+      renderUsers();
+    }
+
+    function changeUserRole(uid, newRole) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      const activeAdmins = state.users.filter(x => x.role === "admin" && x.active);
+      if (u.role === "admin" && newRole !== "admin" && activeAdmins.length <= 1) {
+        document.getElementById("usersFeedback").innerHTML = `<div class="toast-err">⚠️ Debe quedar al menos un Administrador activo.</div>`;
+        renderUsers();
+        return;
+      }
+      u.role = newRole;
+      u.scope = newRole === "admin" ? "Control total" : newRole === "op_rugby" ? "Rugby · Todas (M15+)" : newRole === "op_hockey" ? "Hockey · Todas" : "Rugby y Hockey";
+      document.getElementById("usersFeedback").innerHTML = `<div class="toast-ok">✅ Rol de <strong>${u.name}</strong> actualizado a <strong>${ROLE_META[newRole].label}</strong>.</div>`;
+      renderUsers();
+    }
+
+    function toggleUserActive(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      const activeAdmins = state.users.filter(x => x.role === "admin" && x.active);
+      if (u.role === "admin" && u.active && activeAdmins.length <= 1) {
+        document.getElementById("usersFeedback").innerHTML = `<div class="toast-err">⚠️ No podés suspender al único Administrador activo.</div>`;
+        return;
+      }
+      u.active = !u.active;
+      document.getElementById("usersFeedback").innerHTML = `<div class="toast-ok">${u.active ? "🔓 Acceso reactivado" : "⛔ Usuario suspendido"}: <strong>${u.name}</strong>.</div>`;
+      renderUsers();
+    }
+
+    function resetUserPass(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      document.getElementById("usersFeedback").innerHTML = `<div class="toast-ok">📧 Link de restablecimiento de clave enviado a <strong>${u.email}</strong>.</div>`;
+    }
+
+    function deleteDemoUser(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      const activeAdmins = state.users.filter(x => x.role === "admin" && x.active);
+      if (u.role === "admin" && u.active && activeAdmins.length <= 1) {
+        document.getElementById("usersFeedback").innerHTML = `<div class="toast-err">⚠️ No podés eliminar al único Administrador activo.</div>`;
+        return;
+      }
+      state.users = state.users.filter(x => x.id !== uid);
+      document.getElementById("usersFeedback").innerHTML = `<div class="toast-ok">🗑 Usuario <strong>${u.name}</strong> eliminado.</div>`;
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const kpiEl = document.getElementById("usersKpi");
+      const listEl = document.getElementById("usersList");
+      if (!kpiEl || !listEl) return;
+
+      const total = state.users.length;
+      const admins = state.users.filter(u => u.role === "admin").length;
+      const ops = total - admins;
+      const activeCount = state.users.filter(u => u.active).length;
+
+      kpiEl.innerHTML = `
+        <div class="kpi-box"><div class="kpi-val">${total}</div><div class="kpi-lbl">Total</div></div>
+        <div class="kpi-box"><div class="kpi-val">${admins}</div><div class="kpi-lbl">Admins</div></div>
+        <div class="kpi-box"><div class="kpi-val">${ops}</div><div class="kpi-lbl">Operadores</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:var(--pine-600);">${activeCount}</div><div class="kpi-lbl">Activos</div></div>
+      `;
+
+      const q = (document.getElementById("userSearch")?.value || "").trim().toLowerCase();
+      const filtered = state.users.filter(u =>
+        (state.userRoleFilter === "all" || u.role === state.userRoleFilter) &&
+        (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      );
+
+      listEl.innerHTML = filtered.length ? filtered.map(u => {
+        const initials = u.name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+        const rm = ROLE_META[u.role] || ROLE_META.op_general;
+        return `
+          <div class="user-row ${u.active ? "" : "suspended"}">
+            <div style="display:flex;align-items:center;gap:11px;min-width:220px;flex:1;">
+              <div class="user-avatar">${initials}</div>
+              <div>
+                <div style="font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${u.name}
+                  <span class="badge ${rm.cls}">${rm.label}</span>
+                  <span class="badge ${u.active ? "badge-home" : "badge-done"}">${u.active ? "Activo" : "Suspendido"}</span>
+                </div>
+                <div style="font-size:12px;color:var(--slate-500);">${u.email}</div>
+                <div style="font-size:11px;color:var(--slate-500);margin-top:2px;">Alcance: <strong>${u.scope}</strong> · Último acceso: ${u.lastLogin}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <select class="select" style="width:auto;padding:5px 8px;font-size:11.5px;" onchange="changeUserRole('${u.id}', this.value)">
+                <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
+                <option value="op_rugby" ${u.role === "op_rugby" ? "selected" : ""}>Op. Rugby</option>
+                <option value="op_hockey" ${u.role === "op_hockey" ? "selected" : ""}>Op. Hockey</option>
+                <option value="op_general" ${u.role === "op_general" ? "selected" : ""}>Op. General</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="resetUserPass('${u.id}')" title="Enviar correo para cambiar contraseña">🔑 Clave</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleUserActive('${u.id}')">${u.active ? "Suspender" : "Activar"}</button>
+              <button class="btn btn-outline btn-sm" style="color:var(--red-600);" onclick="deleteDemoUser('${u.id}')" title="Eliminar usuario">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="text-align:center;color:var(--slate-500);padding:20px;font-size:13px;">No se encontraron usuarios con ese filtro.</div>`;
+    }
+
+    function renderAll() {
+      renderPublic();
+      renderDetail();
+      renderLoginPinMatches();
+      renderOperator(state.rugbyOpMatchId, "opRugbyBody");
+      renderOperator("hockey-1", "opHockeyBody");
+      renderTv();
+      renderAdmin();
+      renderUsers();
+    }
+
+    refreshAdminCategories();
+    refreshNewUserScope();
+    renderAll();
+  </script>
+</body>
+</html>

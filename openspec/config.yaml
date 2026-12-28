@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Project: Scoreboard Club Los Pinos (lospinos-vivo.web.app, Firebase project riesgo-25071).
+  Stack: Vue 3 + Vite 7 + Pinia + Vue Router 4 + Tailwind CSS v4 + vite-plugin-pwa + Firebase (Auth, Firestore).
+  Core: Pure sports engine in src/core/ (catalog, clock, scoring, pin, whatsapp, arduino).
+  Testing: Vitest (tests/**/*.test.js) + Vite production build verification.
+  Reference docs: DOCS/PLAN_SCOREBOARD_LOS_PINOS.md and DOCS/wireframes.html.
+
+rules:
+  proposal:
+    - Stay under 400 words using tables and bullet points
+    - Include rollback plan and concrete affected file paths
+  specs:
+    - Use Given/When/Then scenarios with RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Enforce Club Los Pinos rules (Rugby M15+, Hockey all, optional player name, server-validated PIN)
+  design:
+    - Document Firestore collections, security boundaries, and store/service layers
+    - Apply ux-ui-laws for field usability (Fitts, feedback, error prevention)
+  tasks:
+    - Group tasks by phase with hierarchical numbering (1.1, 1.2)
+  apply:
+    - Reuse src/core/ pure functions; never duplicate sports rules in Vue components
+  verify:
+    - Run npm run test and npm run build and verify every spec scenario
+  archive:
+    - Sync delta specs into openspec/specs/ and move change to openspec/changes/archive/
