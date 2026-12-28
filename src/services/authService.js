@@ -37,10 +37,21 @@ export function subscribeAuthState(callback) {
 export async function fetchStaffProfile(uid) {
   if (!uid) return null
 
-  const [userSnap, adminSnap] = await Promise.all([
-    getDoc(doc(db, 'users', uid)).catch(() => null),
-    getDoc(doc(db, 'admins', uid)).catch(() => null)
-  ])
+  let userSnap = null
+  let adminSnap = null
+  let firstErr = null
+
+  try {
+    userSnap = await getDoc(doc(db, 'users', uid))
+  } catch (err) {
+    firstErr = err
+  }
+
+  try {
+    adminSnap = await getDoc(doc(db, 'admins', uid))
+  } catch (err) {
+    if (!firstErr) firstErr = err
+  }
 
   const isBootstrapAdmin = Boolean(adminSnap?.exists())
 
@@ -65,6 +76,18 @@ export async function fetchStaffProfile(uid) {
       scope: 'Control total',
       active: true
     }
+  }
+
+  if (firstErr) {
+    const code = firstErr?.code || ''
+    if (code === 'permission-denied') {
+      const err = new Error('Firestore rechazó la lectura del perfil (verificá que las firestore.rules estén desplegadas).')
+      err.code = 'app/firestore-denied'
+      throw err
+    }
+    const err = new Error(`No se pudo consultar Firestore (${code || 'sin conexión'}). Verificá que Cloud Firestore esté habilitado en Firebase Console.`)
+    err.code = 'app/firestore-error'
+    throw err
   }
 
   return null

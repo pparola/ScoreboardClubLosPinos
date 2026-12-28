@@ -16,10 +16,14 @@ export const firebaseApp = initializeApp(firebaseConfig)
 export const auth = getAuth(firebaseApp)
 
 const configuredDatabaseId = (import.meta.env.VITE_FIREBASE_DATABASE_ID || '').trim()
-export const db =
-  configuredDatabaseId && configuredDatabaseId !== '(default)'
-    ? getFirestore(firebaseApp, configuredDatabaseId)
-    : getFirestore(firebaseApp)
+const isDefaultDb =
+  !configuredDatabaseId ||
+  configuredDatabaseId.toLowerCase() === 'default' ||
+  configuredDatabaseId.toLowerCase() === '(default)'
+
+export const db = isDefaultDb
+  ? getFirestore(firebaseApp)
+  : getFirestore(firebaseApp, configuredDatabaseId)
 
 export const APP_PUBLIC_URL =
   (import.meta.env.VITE_APP_URL || '').trim() ||

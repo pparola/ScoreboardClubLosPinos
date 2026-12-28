@@ -1,9 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import PlaceholderView from '@/views/PlaceholderView.vue'
-import LoginView from '@/views/LoginView.vue'
-import AdminView from '@/views/AdminView.vue'
-import AdminUsersView from '@/views/AdminUsersView.vue'
-import OperatorView from '@/views/OperatorView.vue'
 import { evaluateRouteAccess } from '@/router/guards.js'
 import { useAuthStore } from '@/stores/authStore.js'
 
@@ -11,43 +6,43 @@ const routes = [
   {
     path: '/',
     name: 'public-board',
-    component: PlaceholderView,
-    meta: { title: 'Tablero en Vivo', phase: 'Fase 3', public: true }
+    component: () => import('@/views/PublicBoardView.vue'),
+    meta: { title: 'Tablero en Vivo', public: true }
   },
   {
     path: '/partido/:id',
     name: 'match-detail',
-    component: PlaceholderView,
-    meta: { title: 'Detalle de Partido', phase: 'Fase 3', public: true }
+    component: () => import('@/views/MatchDetailView.vue'),
+    meta: { title: 'Detalle de Partido', public: true }
   },
   {
     path: '/tv/:id?',
     name: 'tv-mode',
-    component: PlaceholderView,
-    meta: { title: 'Modo TV / Quincho', phase: 'Fase 3', public: true }
+    component: () => import('@/views/TvModeView.vue'),
+    meta: { title: 'Modo TV / Quincho', public: true }
   },
   {
     path: '/login',
     name: 'login',
-    component: LoginView,
+    component: () => import('@/views/LoginView.vue'),
     meta: { title: 'Ingreso Staff / PIN', guestStaffOnly: true }
   },
   {
     path: '/operador/:id?',
     name: 'operator',
-    component: OperatorView,
+    component: () => import('@/views/OperatorView.vue'),
     meta: { title: 'Consola de Operador', operatorRoute: true }
   },
   {
     path: '/admin',
     name: 'admin',
-    component: AdminView,
+    component: () => import('@/views/AdminView.vue'),
     meta: { title: 'Panel de Administración', requiresAdmin: true }
   },
   {
     path: '/admin/usuarios',
     name: 'admin-users',
-    component: AdminUsersView,
+    component: () => import('@/views/AdminUsersView.vue'),
     meta: { title: 'Administrar Usuarios', requiresAdmin: true }
   },
   {

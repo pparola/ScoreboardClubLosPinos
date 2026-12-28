@@ -182,9 +182,9 @@ Para que el hardware físico nunca requiera reprogramarse en cada partido, el si
 
 ### Fase 3 — Tablero Público (`/`), Detalle (`/partido/:id`) y Modo TV (`/tv`)
 
-- [ ] Home público en vivo con `onSnapshot`, pulso `EN VIVO`, filtros por deporte/categoría/localía y vista destacada de Club Los Pinos.
-- [ ] Detalle de partido con timeline minuto a minuto, parciales y compartir resultado por WhatsApp.
-- [ ] Modo TV fullscreen (`/tv` y `/tv/:id`) de alto contraste con rotación automática opcional.
+- [x] Home público en vivo con `onSnapshot`, pulso `EN VIVO`, filtros por deporte/categoría/localía y vista destacada de Club Los Pinos.
+- [x] Detalle de partido con timeline minuto a minuto, parciales y compartir resultado por WhatsApp.
+- [x] Modo TV fullscreen (`/tv` y `/tv/:id`) de alto contraste con rotación automática opcional (15 s pausable) y zócalo de otros partidos.
 
 ### Fase 4 — API para Tablero Electrónico (Arduino / ESP32)
 
