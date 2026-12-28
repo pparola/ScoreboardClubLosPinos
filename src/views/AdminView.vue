@@ -24,8 +24,11 @@ const tournament = ref('')
 const scheduledAt = ref('')
 
 const newRivalName = ref('')
+const newBoardName = ref('')
 const selectedBoardId = ref('cancha-principal')
 const arduinoFormat = ref('json')
+const apiTestResult = ref('')
+const apiTestLoading = ref(false)
 const confirmDeleteId = ref('')
 const feedbackOk = ref('')
 const feedbackErr = ref('')
@@ -53,6 +56,12 @@ const arduinoOutput = computed(() =>
     ? JSON.stringify(arduinoPayload.value, null, 2)
     : formatBoardCsv(arduinoPayload.value)
 )
+
+const arduinoEndpointUrl = computed(() => {
+  const base = String(APP_PUBLIC_URL || 'https://lospinos-vivo.web.app').replace(/\/+$/, '')
+  const qs = arduinoFormat.value === 'csv' ? '?format=csv' : ''
+  return `${base}/api/board/${selectedBoardId.value}${qs}`
+})
 
 const arduinoUrlLabel = computed(() => {
   const qs = arduinoFormat.value === 'csv' ? '?format=csv' : ''
@@ -208,6 +217,54 @@ async function handleBoardAssign(matchId) {
       : `Tablero ${selectedBoardId.value} pasado a modo espera (idle).`
   } catch {
     feedbackErr.value = boardsStore.error
+  }
+}
+
+async function handleAddBoard() {
+  feedbackOk.value = ''
+  feedbackErr.value = ''
+  if (!newBoardName.value.trim()) {
+    feedbackErr.value = 'Escribí un nombre para crear el tablero físico (ej: Cancha 2 Rugby).'
+    return
+  }
+  try {
+    const created = await boardsStore.addBoard(newBoardName.value)
+    selectedBoardId.value = created.id
+    newBoardName.value = ''
+    feedbackOk.value = `Tablero físico "${created.name}" (${created.id}) creado en modo espera.`
+  } catch (err) {
+    feedbackErr.value = err?.message || boardsStore.error
+  }
+}
+
+async function copyArduinoUrl() {
+  feedbackOk.value = ''
+  feedbackErr.value = ''
+  try {
+    await navigator.clipboard.writeText(arduinoEndpointUrl.value)
+    feedbackOk.value = `URL copiada: ${arduinoEndpointUrl.value}`
+  } catch {
+    feedbackErr.value = `No se pudo copiar automáticamente. URL: ${arduinoEndpointUrl.value}`
+  }
+}
+
+async function testArduinoEndpoint() {
+  apiTestLoading.value = true
+  apiTestResult.value = ''
+  try {
+    const res = await fetch(arduinoEndpointUrl.value, { cache: 'no-store' })
+    const contentType = res.headers.get('content-type') || ''
+    const text = await res.text()
+    if (contentType.includes('text/html')) {
+      apiTestResult.value =
+        'El endpoint devolvió HTML (todavía falta desplegar la Cloud Function boardApi + Hosting rewrite).'
+    } else {
+      apiTestResult.value = `HTTP ${res.status} (${contentType || 'ok'}): ${text.slice(0, 260)}`
+    }
+  } catch (err) {
+    apiTestResult.value = `No se pudo consultar ${arduinoEndpointUrl.value}: ${err?.message || 'sin conexión'}`
+  } finally {
+    apiTestLoading.value = false
   }
 }
 
@@ -572,7 +629,7 @@ async function handleAddRival() {
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <code class="text-xs font-extrabold text-[#14452b]">{{ arduinoUrlLabel }}</code>
-              <div class="flex gap-1">
+              <div class="flex flex-wrap gap-1">
                 <button
                   type="button"
                   class="rounded-full px-3 py-1 text-xs font-bold"
@@ -589,10 +646,53 @@ async function handleAddRival() {
                 >
                   ?format=csv
                 </button>
+                <button
+                  type="button"
+                  class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                  @click="copyArduinoUrl"
+                >
+                  📋 Copiar URL API
+                </button>
+                <button
+                  type="button"
+                  :disabled="apiTestLoading"
+                  class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-[#14452b] hover:bg-emerald-100 disabled:opacity-50"
+                  @click="testArduinoEndpoint"
+                >
+                  {{ apiTestLoading ? 'Probando...' : '▶ Probar API' }}
+                </button>
               </div>
             </div>
 
+            <div class="mt-1.5 break-all rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-600">
+              {{ arduinoEndpointUrl }}
+            </div>
+
+            <div
+              v-if="apiTestResult"
+              class="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-[11px] text-slate-700"
+            >
+              {{ apiTestResult }}
+            </div>
+
             <pre class="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-emerald-300">{{ arduinoOutput }}</pre>
+
+            <!-- Alta rápida de nuevo tablero físico -->
+            <form class="mt-3 flex gap-2 border-t border-slate-100 pt-3" @submit.prevent="handleAddBoard">
+              <input
+                v-model="newBoardName"
+                type="text"
+                placeholder="Nuevo tablero físico (ej: Cancha 2 Rugby)"
+                class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                :disabled="boardsStore.busy"
+                class="rounded-xl border border-[#166534] bg-white px-3 py-1.5 text-xs font-extrabold text-[#166534] hover:bg-emerald-50"
+              >
+                + Crear tablero
+              </button>
+            </form>
           </section>
 
           <!-- Catálogo de Rivales -->

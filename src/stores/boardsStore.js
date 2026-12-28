@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {
   DEFAULT_BOARDS,
   assignMatchToBoard,
+  createPhysicalBoard,
   deleteRival,
   saveRival,
   subscribeBoards,
@@ -66,6 +67,19 @@ export const useBoardsStore = defineStore('boards', () => {
     }
   }
 
+  async function addBoard(name) {
+    busy.value = true
+    error.value = ''
+    try {
+      return await createPhysicalBoard(name)
+    } catch (err) {
+      error.value = err?.message || 'No se pudo crear el tablero físico.'
+      throw err
+    } finally {
+      busy.value = false
+    }
+  }
+
   async function addRival(input) {
     busy.value = true
     error.value = ''
@@ -100,6 +114,7 @@ export const useBoardsStore = defineStore('boards', () => {
     startFeeds,
     stopFeeds,
     setBoardMatch,
+    addBoard,
     addRival,
     removeRival
   }

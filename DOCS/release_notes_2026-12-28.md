@@ -11,3 +11,16 @@
   - **Performance & Routing**: `src/router/index.js` usa lazy imports en todas las rutas y elimina `PlaceholderView.vue`; `vite.config.js` configura `manualChunks` (`firebase-firestore`, `firebase-core`, `vue-vendor`).
   - **Tests y Specs**: nuevos tests en `tests/core/publicFeed.test.js`, spec consolidada en `openspec/specs/public-board-tv/spec.md`, archivo de cambio Fase 3 y actualización de `DOCS/PLAN_SCOREBOARD_LOS_PINOS.md`.
 - **Estado de verificación**: Sin `verify-report.md` activo en alcance (cambio Fase 3 previamente verificado como `PASS` — 30/30 tests y `vite build` sin warnings — y archivado en `openspec/changes/archive/2026-12-28-fase-3-tablero-publico-detalle-tv/verify-report.md`). Commit autorizado explícitamente por el usuario.
+
+---
+
+## API Cloud Function para Tablero LED (Arduino/ESP32), Herramientas Admin y Sketch
+
+- **Contexto**: Se implementa la Fase 4 del Scoreboard PWA para conectar tableros electrónicos físicos (Arduino/ESP32) mediante una Cloud Function ligera, herramientas de administración de tableros en `/admin`, sketch de referencia y guía operativa.
+- **Cambios principales**:
+  - **Cloud Function `boardApi` (Node 22 Gen2)**: nuevos módulos `functions/index.js`, `functions/lib/boardHandler.js`, `functions/lib/boardPayload.js` y `functions/package.json` exponiendo `GET /api/board/:boardId` en JSON plano (`< 384B`) y modo compacto `?format=csv` (`< 80B`), con reloj calculado en servidor, `Cache-Control: no-store`, CORS (`OPTIONS` 204, no-GET 405) y respuesta segura `idle` (HTTP 200) ante tableros libres o desconocidos.
+  - **Hosting & Rewrites**: actualización de `firebase.json` declarando el codebase `functions` y el rewrite `/api/board/**` -> `boardApi` (`us-central1`) antes del fallback SPA.
+  - **Panel Admin de Tableros Físicos**: `src/services/boardService.js` (`normalizeBoardSlug`, `createPhysicalBoard`), `src/stores/boardsStore.js` (`addBoard`) y `src/views/AdminView.vue` para crear tableros con slug limpio, copiar la URL del endpoint y probar la API en vivo desde la UI.
+  - **Firmware de Referencia y Documentación**: `DOCS/ARDUINO_ESP32_SKETCH.ino`, `DOCS/GUIA_TABLERO_ARDUINO.md` y actualización de `DOCS/PLAN_SCOREBOARD_LOS_PINOS.md`.
+  - **Tests y Specs**: nueva suite `tests/functions/boardApi.test.js`, spec consolidada en `openspec/specs/arduino-board-api/spec.md` y archivo de cambio Fase 4 en `openspec/changes/archive/2026-12-28-fase-4-api-tablero-arduino/`.
+- **Estado de verificación**: Sin `verify-report.md` activo en alcance (cambio Fase 4 previamente verificado como `PASS` — `node --check`, `36/36` tests Vitest y `vite build` sin warnings — y archivado en `openspec/changes/archive/2026-12-28-fase-4-api-tablero-arduino/verify-report.md`). Commit autorizado explícitamente por el usuario.

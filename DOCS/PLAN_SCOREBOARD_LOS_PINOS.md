@@ -188,12 +188,12 @@ Para que el hardware físico nunca requiera reprogramarse en cada partido, el si
 
 ### Fase 4 — API para Tablero Electrónico (Arduino / ESP32)
 
-- [ ] Colección `boards/{boardId}` y selector en `/admin` para asignar/quitar el partido activo en cada tablero físico de cancha.
-- [ ] Endpoint `GET /api/board/:boardId` (JSON plano + `?format=csv`) vía Cloud Function (y/o espejo JSON plano en RTDB para SSE en ESP32).
-- [ ] Sketch de ejemplo documentado en `DOCS/` para ESP32/ESP8266 (`ArduinoJson`) + prueba con `curl`/navegador.
+- [x] Colección `boards/{boardId}` y selector en `/admin` para crear tableros físicos, asignar/quitar el partido activo, copiar la URL y probar la API.
+- [x] Endpoint `GET /api/board/:boardId` (JSON plano `< 384B` + `?format=csv` `< 80B`, `Cache-Control: no-store`, CORS y modo `idle` seguro) vía Cloud Function Gen2 Node 22 (`functions/`) + rewrite en `firebase.json`.
+- [x] Sketch de ejemplo documentado en [ARDUINO_ESP32_SKETCH.ino](./ARDUINO_ESP32_SKETCH.ino) + [GUIA_TABLERO_ARDUINO.md](./GUIA_TABLERO_ARDUINO.md) + suite Vitest (`36/36` PASS).
 
 ### Fase 5 — Verificación y Despliegue
 
-- [ ] `npm run test` + `npm run build` sin errores.
-- [ ] Habilitar **Anonymous Auth** y **Email/Password** en Firebase Auth (`apxscoreboard`), desplegar `firestore:rules`, `functions` (si aplica) y `hosting`.
-- [ ] Prueba real en vivo desde 2 dispositivos simultáneos (operador con PIN + espectador) y lectura del JSON para Arduino.
+- [x] `npm run test` (`36/36` PASS) + `npm run build` sin errores ni warnings.
+- [x] Desplegar `firestore:rules`, Cloud Function `boardApi` (Node 22 Gen2) y Hosting (`https://lospinos-vivo.web.app`) con verificación real `HTTP 200` de `/`, `/login`, `/api/board/cancha-principal` (JSON) y `?format=csv`.
+- [ ] Prueba final en cancha con 2 dispositivos simultáneos (operador con PIN + espectador) y lectura desde ESP32/Arduino.

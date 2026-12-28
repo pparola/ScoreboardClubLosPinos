@@ -15,6 +15,38 @@ export const DEFAULT_BOARDS = Object.freeze([
   { id: 'cancha-hockey', name: 'Cancha Hockey', sport: 'hockey' }
 ])
 
+export function normalizeBoardSlug(name) {
+  return String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48)
+}
+
+export async function createPhysicalBoard(name) {
+  const cleanName = String(name || '').trim()
+  const slug = normalizeBoardSlug(cleanName)
+  if (!cleanName || !slug) {
+    throw new Error('Ingresá un nombre válido para el tablero físico (ej: Cancha 2 Rugby).')
+  }
+
+  await setDoc(
+    doc(db, 'boards', slug),
+    {
+      name: cleanName,
+      activeMatchId: '',
+      mode: 'idle',
+      updatedAt: serverTimestamp()
+    },
+    { merge: true }
+  )
+
+  return { id: slug, name: cleanName, activeMatchId: '', mode: 'idle' }
+}
+
 export function subscribeBoards(onUpdate, onError) {
   return onSnapshot(
     collection(db, 'boards'),
