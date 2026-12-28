@@ -24,3 +24,13 @@
   - **Firmware de Referencia y Documentación**: `DOCS/ARDUINO_ESP32_SKETCH.ino`, `DOCS/GUIA_TABLERO_ARDUINO.md` y actualización de `DOCS/PLAN_SCOREBOARD_LOS_PINOS.md`.
   - **Tests y Specs**: nueva suite `tests/functions/boardApi.test.js`, spec consolidada en `openspec/specs/arduino-board-api/spec.md` y archivo de cambio Fase 4 en `openspec/changes/archive/2026-12-28-fase-4-api-tablero-arduino/`.
 - **Estado de verificación**: Sin `verify-report.md` activo en alcance (cambio Fase 4 previamente verificado como `PASS` — `node --check`, `36/36` tests Vitest y `vite build` sin warnings — y archivado en `openspec/changes/archive/2026-12-28-fase-4-api-tablero-arduino/verify-report.md`). Commit autorizado explícitamente por el usuario.
+
+---
+
+## Kit de Difusión y Gráficas Marca Blanca (Scoreboard)
+
+- **Contexto**: Se incorpora el kit de difusión marca blanca del proyecto Open Source (MIT) Scoreboard en Vivo + Modo TV + API LED para clubes deportivos en Instagram, Facebook y LinkedIn.
+- **Cambios principales**:
+  - Nuevo copy y guía de campaña en `DOCS/difusion/DIFUSION_SCOREBOARD.md`.
+  - Gráficas finales listas para publicación: `DOCS/difusion/ig_fb_scoreboard_1x1.jpg` (1:1) y `DOCS/difusion/linkedin_scoreboard_16x9.jpg` (16:9).
+- **Estado de verificación**: Sin `verify-report.md` activo en alcance (cambio solo de documentación y piezas gráficas). Commit autorizado explícitamente por el usuario.
